@@ -11,7 +11,7 @@
   "description": "Checa-Golpe — protetor contra golpes para leigos: cola o link ou a mensagem e descobre se é golpe, em linguagem simples. PWA offline, em pt-BR.",
   "devDependencies": {
     "@eslint/js": "9.39.2",
-    "@tailwindcss/vite": "4.1.17",
+    "@tailwindcss/vite": "4.3.5",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.0",
     "@testing-library/user-event": "14.6.1",
