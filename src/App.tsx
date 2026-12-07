@@ -84,9 +84,21 @@ const IF_CLICKED_STEPS = [
   'Denuncie o golpe na SaferNet (safernet.org.br) e, se houve prejuízo, registre um boletim de ocorrência.',
 ];
 
+// Share target: texto compartilhado (WhatsApp/SMS/e-mail) chega por
+// parâmetro de URL (?texto=, ?titulo=, ?link=). Lido uma vez, na
+// inicialização do estado — sem efeito de sincronização
+// (react-hooks/set-state-in-effect).
+function readSharedText(): string {
+  const params = new URLSearchParams(window.location.search);
+  return [params.get('texto'), params.get('titulo'), params.get('link')]
+    .filter((v): v is string => Boolean(v))
+    .join('\n')
+    .trim();
+}
+
 export default function App() {
   const [tab, setTab] = useState<Tab>('checar');
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(readSharedText);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [reputationUnavailable, setReputationUnavailable] = useState(false);
   const [reputationNote, setReputationNote] = useState('');
@@ -96,7 +108,6 @@ export default function App() {
   // cheia. Fechar o veredito volta para 'idle' (o cartão continua abaixo).
   const [phase, setPhase] = useState<'idle' | 'analyzing' | 'revealed'>('idle');
   const [copied, setCopied] = useState(false);
-  const [history, setHistory] = useState<Awaited<ReturnType<typeof listChecks>>>([]);
   const [settings, setSettings] = useState<ReputationSettings>(DEFAULT_REPUTATION_SETTINGS);
   const [settingsSaved, setSettingsSaved] = useState(false);
   const [settingsError, setSettingsError] = useState('');
@@ -104,10 +115,9 @@ export default function App() {
   const resultRef = useRef<HTMLDivElement>(null);
 
   const liveHistory = useLiveQuery(() => listChecks(50), []);
-
-  useEffect(() => {
-    setHistory(liveHistory ?? []);
-  }, [liveHistory]);
+  // O histórico é derivado direto da consulta ao vivo (Dexie): sem estado
+  // espelhado e sem efeito de sincronização (react-hooks/set-state-in-effect).
+  const history = liveHistory ?? [];
 
   // Carrega as configurações de reputação (só do aparelho).
   useEffect(() => {
@@ -193,14 +203,14 @@ export default function App() {
   useEffect(() => {
     if (shareHandled.current) return;
     shareHandled.current = true;
-    const params = new URLSearchParams(window.location.search);
-    const shared = [params.get('texto'), params.get('titulo'), params.get('link')]
-      .filter((v): v is string => Boolean(v))
-      .join('\n')
-      .trim();
+    // O texto já está no estado inicial (readSharedText); aqui só falta
+    // rodar a checagem e limpar a URL. A checagem é agendada para logo
+    // após a montagem (não é setState síncrono dentro do efeito).
+    const shared = readSharedText();
     if (shared) {
-      setInput(shared);
-      void runCheck(shared);
+      queueMicrotask(() => {
+        void runCheck(shared);
+      });
       // Limpa os parâmetros da URL para não rechecar ao recarregar.
       window.history.replaceState(null, '', window.location.pathname);
     }

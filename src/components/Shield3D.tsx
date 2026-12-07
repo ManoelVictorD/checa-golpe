@@ -11,7 +11,7 @@
 //   renderiza nada e o pai usa o escudo 2D (SVG) — nunca quebra o app.
 // - prefers-reduced-motion: quadro estático, sem rotação nem pulso.
 // - O canvas é aria-hidden: o significado vem do texto do veredito.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { Verdict } from '../lib/analyze';
 import { prefersReducedMotion } from '../lib/motion';
@@ -64,13 +64,33 @@ function buildMark(verdict: Verdict): THREE.Group {
   return group;
 }
 
+// Detecta WebGL criando um canvas descartável e pedindo um contexto.
+// É o mesmo teste que o construtor do WebGLRenderer faz — se falhar aqui,
+// o renderer falharia também. Roda uma vez (useMemo), sem estado.
+function webglSupported(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
 export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: number }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const verdictRef = useRef(verdict);
-  const [webglOk, setWebglOk] = useState(true);
-  verdictRef.current = verdict;
+  // WebGL é uma capacidade fixa do aparelho: detectada uma vez, no render.
+  const webglOk = useMemo(() => webglSupported(), []);
+
+  // Mantém a ref sincronizada com o veredito atual para o loop de animação
+  // ler o valor mais recente sem recriar a cena. Atualizar ref durante o
+  // render é proibido pela regra react-hooks/refs — por isso o efeito.
+  useEffect(() => {
+    verdictRef.current = verdict;
+  }, [verdict]);
 
   useEffect(() => {
+    if (!webglOk) return;
     const host = hostRef.current;
     if (!host) return;
     const reduced = prefersReducedMotion();
@@ -79,8 +99,9 @@ export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: num
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
-      // Sem WebGL: o pai mostra o escudo 2D.
-      setWebglOk(false);
+      // Defesa: o probe inicial já garante WebGL aqui; se a criação do
+      // renderer falhar mesmo assim (ex.: limite de contextos), não há o
+      // que renderizar — o componente fica vazio em vez de quebrar o app.
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -230,7 +251,8 @@ export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: num
       renderer.dispose();
       if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement);
     };
-    // size é fixo por montagem; verdict é lido via ref para não recriar a cena.
+    // size e webglOk são fixos por montagem; verdict é lido via ref para
+    // não recriar a cena.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
