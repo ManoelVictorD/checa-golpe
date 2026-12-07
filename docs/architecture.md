@@ -82,6 +82,19 @@ Um leigo precisa entender **por que** é golpe. Heurísticas explícitas são au
 
 Privacidade e custo zero: sem servidor não há dado para vazar, não há conta para tomar, não há custo para manter. A reputação online usa APIs públicas diretamente do aparelho, com a chave do usuário.
 
+### Por que three.js puro, sem react-three-fiber (ADR-3)
+
+O único objeto 3D do app é o escudo do veredito. O fiber + drei adicionariam centenas de kB ao bundle do PWA e uma camada de abstração para um objeto que se constrói com ~150 linhas de three direto (geometria extrudada, anel, partículas, parallax). Referência de padrão: o mapa-vivo/VivaLog usa fiber porque tem uma cena complexa (armazéns, caminhões, docas clicáveis); aqui a cena é mínima e o three puro é o tamanho certo. O escudo é `aria-hidden` (o significado vem do texto) e some sem WebGL — o SVG assume.
+
+### A experiência (nível WareTrack)
+
+O fluxo de verificação é uma experiência, não um formulário estático — mas a imersão serve à clareza, nunca compete com ela: o veredito continua gigante, óbvio e em linguagem simples.
+
+- **Escaneamento animado** (`AnalyzingOverlay`): radar girando + barra de progresso + as 4 etapas reais do motor aparecendo uma por uma. A análise já foi feita; a animação apresenta as etapas executadas — nunca finge trabalho de rede.
+- **Revelação do veredito** (`VerdictReveal`): tela cheia com o fundo na cor do veredito, escudo 3D com pulso de entrada, medidor de risco contando de 0 até a pontuação (com clamp em [0, 1] — o timestamp do rAF pode ser anterior ao `performance.now()` e geraria risco negativo), motivos em cascata. Fechar volta ao formulário e pousa no cartão do veredito.
+- **Micro-interações**: botões com escala ao toque, cartões de exemplo com elevação no hover, abas com transição.
+- **Respeito a movimento reduzido**: `prefersReducedMotion()` (com guarda para ambientes sem `matchMedia`) desliga rotação, pulso, cascata e o escaneamento — o veredito aparece direto, com o valor final.
+
 ## 6. Referências do arsenal aplicadas
 
 | Repositório (arsenal) | O que foi usado aqui |

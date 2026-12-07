@@ -20,6 +20,8 @@ import {
 } from './db/db';
 import { Shield, LogoShield } from './components/Shield';
 import { VerdictCard } from './components/VerdictCard';
+import { AnalyzingOverlay } from './components/AnalyzingOverlay';
+import { VerdictReveal } from './components/VerdictReveal';
 
 type Tab = 'checar' | 'historico' | 'exemplos' | 'aprenda' | 'ajustes';
 
@@ -90,6 +92,9 @@ export default function App() {
   const [reputationNote, setReputationNote] = useState('');
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
+  // Fluxo da experiência: ocioso → escaneamento animado → veredito em tela
+  // cheia. Fechar o veredito volta para 'idle' (o cartão continua abaixo).
+  const [phase, setPhase] = useState<'idle' | 'analyzing' | 'revealed'>('idle');
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<Awaited<ReturnType<typeof listChecks>>>([]);
   const [settings, setSettings] = useState<ReputationSettings>(DEFAULT_REPUTATION_SETTINGS);
@@ -162,6 +167,10 @@ export default function App() {
           }
         }
         setResult(finalResult);
+        // A revelação começa ANTES de salvar no histórico: o IndexedDB é
+        // assíncrono e pode demorar (ou falhar) sem que o veredito espere
+        // — a pessoa não fica olhando para "CHECANDO…" por causa do banco.
+        setPhase('analyzing');
         await saveCheck({
           input: parsed.data.slice(0, 2000),
           verdict: finalResult.verdict,
@@ -169,9 +178,8 @@ export default function App() {
           reasonCount: finalResult.reasons.length,
           createdAt: Date.now(),
         });
-        requestAnimationFrame(() => {
-          resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
+        // Sem scrollIntoView aqui: a revelação em tela cheia já é o destino
+        // — rolar o fundo por baixo dela só desloca a página à toa.
       } finally {
         setChecking(false);
       }
@@ -244,11 +252,37 @@ export default function App() {
     setError('');
     setCopied(false);
     setReputationNote('');
+    setPhase('idle');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleRevealDone = useCallback(() => {
+    setPhase('revealed');
+  }, []);
+
+  // Fechar a revelação pousa no cartão do veredito (que fica abaixo do
+  // formulário), para a pessoa reler sem procurar.
+  const handleRevealClose = useCallback(() => {
+    setPhase('idle');
+    requestAnimationFrame(() => {
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }, []);
 
   return (
     <div className="min-h-screen bg-white text-ink-900">
+      {/* Escaneamento animado e revelação do veredito em tela cheia */}
+      {phase === 'analyzing' && <AnalyzingOverlay onDone={handleRevealDone} />}
+      {phase === 'revealed' && result && (
+        <VerdictReveal
+          result={result}
+          reputationUnavailable={reputationUnavailable}
+          onCopy={() => void handleCopy()}
+          copied={copied}
+          onNewCheck={newCheck}
+          onClose={handleRevealClose}
+        />
+      )}
       {/* Topo */}
       <header className="sticky top-0 z-10 border-b-2 border-alert-600 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
@@ -437,7 +471,7 @@ export default function App() {
             </p>
             <ul className="mt-4 space-y-3">
               {EXAMPLES.map((example) => (
-                <li key={example.id} className="rounded-2xl bg-white p-4 ring-1 ring-ink-400/20">
+                <li key={example.id} className="rounded-2xl bg-white p-4 ring-1 ring-ink-400/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ink-900/5">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-display text-base font-extrabold leading-snug">{example.title}</h3>
                     <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${VERDICT_CHIP[example.expected]}`}>

@@ -34,6 +34,91 @@ html {
   font-family: var(--font-display);
 }
 
+/* ---- Experiência (nível WareTrack): movimento que serve à clareza ---- */
+
+/* Entrada do veredito: o cartão "pousa" na tela com um leve pulo. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise {
+  opacity: 0;
+  animation: rise-in 0.45s ease-out forwards;
+}
+
+/* Entrada do escudo 3D: cresce de 0,85 com um pulso. */
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.85); }
+  60% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.animate-pop {
+  animation: pop-in 0.5s ease-out both;
+}
+
+/* Radar do escaneamento: anéis concêntricos + varredura girando. */
+.scan-radar {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+}
+.scan-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+.scan-ring::before,
+.scan-ring::after {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.scan-ring::before { inset: 22px; }
+.scan-ring::after { inset: 44px; }
+.scan-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, rgba(185, 28, 28, 0.55), transparent 25%);
+  animation: spin 1.4s linear infinite;
+}
+.scan-shield {
+  position: relative;
+  font-size: 52px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Reticências vivas da etapa ativa. */
+.scan-dots {
+  letter-spacing: 2px;
+  animation: dots-pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes dots-pulse {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+/* Revelação do veredito: o fundo escurecido entra em fade. */
+.verdict-reveal {
+  animation: fade-in 0.25s ease-out both;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Micro-interações: botões e cartões respondem ao toque. */
+button { -webkit-tap-highlight-color: transparent; }
+button:active { transform: scale(0.98); }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

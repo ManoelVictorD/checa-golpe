@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'react';
 import type { AnalysisResult, Verdict } from '../lib/analyze';
+import { prefersReducedMotion } from '../lib/motion';
 import { Shield } from './Shield';
+import { Shield3D } from './Shield3D';
 
 const VERDICT_COPY: Record<
   Verdict,
@@ -30,28 +33,63 @@ const VERDICT_COPY: Record<
   },
 };
 
-/** O veredito gigante: escudo + título + medidor + motivos + orientação. */
+/** O veredito gigante: escudo + título + medidor + motivos + orientação.
+ * `immersive`: na revelação do veredito (tela cheia), usa o escudo 3D
+ * interativo, anima o medidor de 0 até a pontuação e revela os motivos em
+ * cascata. Sem WebGL, o escudo 3D some e o SVG assume — nunca quebra. */
 export function VerdictCard({
   result,
   reputationUnavailable,
   onCopy,
   copied,
   onNewCheck,
+  immersive = false,
 }: {
   result: AnalysisResult;
   reputationUnavailable: boolean;
   onCopy: () => void;
   copied: boolean;
   onNewCheck: () => void;
+  immersive?: boolean;
 }) {
   const copy = VERDICT_COPY[result.verdict];
+  // Medidor animado: conta de 0 até a pontuação (só no modo imersivo e
+  // sem prefers-reduced-motion). O valor exibido é derivado em render —
+  // nunca sincronizado por efeito — para não violar react-hooks.
+  const [reducedMotion] = useState(() => prefersReducedMotion());
+  const [animatedScore, setAnimatedScore] = useState(0);
+  useEffect(() => {
+    if (!immersive || reducedMotion) return;
+    let raf = 0;
+    const start = performance.now();
+    const duration = 900;
+    const tick = (now: number) => {
+      // p travado em [0, 1]: o timestamp do rAF pode ser alguns ms ANTERIOR
+      // ao performance.now() do efeito — sem o clamp, o primeiro quadro
+      // exibia risco negativo ("-4/100").
+      const p = Math.min(1, Math.max(0, (now - start) / duration));
+      const eased = 1 - Math.pow(1 - p, 3);
+      setAnimatedScore(Math.round(result.score * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [immersive, reducedMotion, result.score]);
+  const shownScore = !immersive || reducedMotion ? result.score : animatedScore;
+
   return (
     <section
       aria-live="polite"
       className={`mt-5 rounded-3xl border-2 p-5 sm:p-6 ${copy.card}`}
     >
       <div className="flex flex-col items-center text-center">
-        <Shield verdict={result.verdict} size={120} />
+        {immersive ? (
+          <div className="animate-pop">
+            <Shield3D verdict={result.verdict} size={240} />
+          </div>
+        ) : (
+          <Shield verdict={result.verdict} size={120} />
+        )}
         <h2 className="font-display mt-4 text-4xl font-extrabold tracking-tight text-ink-900 sm:text-5xl">
           {copy.title}
         </h2>
@@ -62,7 +100,7 @@ export function VerdictCard({
           <div className="flex items-center justify-between text-xs font-bold tracking-wide text-ink-600">
             <span>RISCO</span>
             <span>
-              {result.score}/100
+              {shownScore}/100
             </span>
           </div>
           <div
@@ -73,7 +111,10 @@ export function VerdictCard({
             aria-valuenow={result.score}
             aria-label={`Risco ${result.score} de 100`}
           >
-            <div className={`h-full rounded-full ${copy.bar}`} style={{ width: `${result.score}%` }} />
+            <div
+              className={`h-full rounded-full ${copy.bar} transition-[width] duration-700 ease-out`}
+              style={{ width: `${shownScore}%` }}
+            />
           </div>
           <p className="mt-1 text-left text-xs text-ink-600">
             {result.score >= 60
@@ -96,8 +137,12 @@ export function VerdictCard({
           </p>
         ) : (
           <ul className="mt-2 space-y-3">
-            {result.reasons.map((reason) => (
-              <li key={reason.id} className="rounded-2xl bg-white p-4 ring-1 ring-ink-400/20">
+            {result.reasons.map((reason, i) => (
+              <li
+                key={reason.id}
+                className={`rounded-2xl bg-white p-4 ring-1 ring-ink-400/20 ${immersive ? 'animate-rise' : ''}`}
+                style={immersive ? { animationDelay: `${200 + i * 120}ms` } : undefined}
+              >
                 <p className="flex items-start gap-2 text-base font-bold text-ink-900">
                   <span
                     aria-hidden="true"
@@ -126,7 +171,11 @@ export function VerdictCard({
         </h3>
         <ol className="mt-2 space-y-2">
           {result.guidance.map((step, i) => (
-            <li key={step} className="flex items-start gap-3 rounded-2xl bg-white p-3 ring-1 ring-ink-400/20">
+            <li
+              key={step}
+              className={`flex items-start gap-3 rounded-2xl bg-white p-3 ring-1 ring-ink-400/20 ${immersive ? 'animate-rise' : ''}`}
+              style={immersive ? { animationDelay: `${500 + i * 120}ms` } : undefined}
+            >
               <span
                 aria-hidden="true"
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white ${copy.bar}`}

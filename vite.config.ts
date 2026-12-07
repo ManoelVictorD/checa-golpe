@@ -5,6 +5,13 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: '/checa-golpe/',
+  build: {
+    // O bundle inclui o three.js (~520 kB minificado) para o escudo 3D do
+    // veredito. É legítimo e pré-cacheado pelo PWA (precache total ~1,1 MB,
+    // abaixo do limite de 2 MB do Workbox) — o aviso de chunk grande não
+    // se aplica aqui.
+    chunkSizeWarningLimit: 1000,
+  },
   plugins: [
     // Sem este plugin, o Tailwind v4 não gera NENHUMA classe utilitária:
     // o CSS final sai só com @font-face/preflight e o site fica sem estilo

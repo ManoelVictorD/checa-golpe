@@ -36,8 +36,9 @@ Um **protetor contra golpes para leigos** — **não é antivírus**. Ele analis
    - **Reputação do domínio** (opcional): Google Safe Browsing ou PhishTank, **somente** com a chave gratuita do usuário, **desligada por padrão** (ver Ajustes). Só o endereço é enviado à API pública — nunca o texto da mensagem.
    - **Heurísticas de link**: HTTP vs HTTPS, typosquatting (domínio parecido com o original — ex.: `t1m.com.br`, `timbrasil.site`), encurtador, TLD suspeito (`.site`, `.xyz`, `.top`…), endereço que é só número (IP), truque do `@`, letras disfarçadas (homoglifo/punycode).
    - **Heurísticas de texto**: urgência/medo ("bloqueado", "regularize imediatamente"), pedido de dados/senha/código (código de verificação **é golpe por si só**), promessa de dinheiro/prêmio, golpe de entrega, remetente que não bate com o conteúdo (a mensagem fala da TIM, mas o link não leva a `tim.com.br`).
-3. Você recebe o **veredito** — **É GOLPE / SUSPEITO / PARECE SEGURO** — com os motivos em linguagem simples, o medidor de risco (0–100) e a orientação do que fazer (não clicar, bloquear o remetente, denunciar, o que fazer se já clicou).
-4. O **histórico** de verificações fica salvo só no aparelho (IndexedDB) e pode ser apagado quando você quiser. A aba **Aprenda** ensina os 6 golpes mais comuns e o passo a passo de "já cliquei, e agora?".
+3. Enquanto verifica, o app mostra o **escaneamento acontecendo** — cada etapa que o motor executa aparece na tela (ler a mensagem, examinar os links, procurar sinais de golpe, fechar o veredito). A análise já foi feita no aparelho; a animação é a apresentação dela, não trabalho de rede fingido.
+4. Você recebe o **veredito em tela cheia** — **É GOLPE / SUSPEITO / PARECE SEGURO** — com um **escudo 3D interativo** (a cor é a do veredito, o símbolo também: ✕ / ! / ✓; ele gira devagar e inclina para o seu dedo ou mouse), o medidor de risco contando de 0 até a pontuação (0–100), os motivos em linguagem simples revelados um por um e a orientação do que fazer (não clicar, bloquear o remetente, denunciar, o que fazer se já clicou). Sem WebGL no aparelho, o escudo 3D vira o escudo 2D — o veredito nunca depende do 3D. Com movimento reduzido ativado no sistema, não há animação: o veredito aparece direto.
+5. O **histórico** de verificações fica salvo só no aparelho (IndexedDB) e pode ser apagado quando você quiser. A aba **Aprenda** ensina os 6 golpes mais comuns e o passo a passo de "já cliquei, e agora?".
 
 ## Limites honestos (leia antes de confiar cegamente)
 
@@ -55,10 +56,11 @@ A aba **Exemplos** traz golpes reais (sem dados pessoais) para testar e aprender
 | Camada | Tecnologia |
 |---|---|
 | App | React 19 + Vite 6 + TypeScript 5.9 + Tailwind CSS 4 |
+| 3D | three.js 0.180 — escudo do veredito (three puro, sem react-three-fiber: um objeto só não justifica o peso) |
 | PWA | vite-plugin-pwa (instalável, offline, share target) |
 | Dados locais | Dexie (IndexedDB) — histórico e configurações |
 | Validação | Zod (toda entrada passa por schema) |
-| Testes | Vitest + Testing Library (64 testes) |
+| Testes | Vitest + Testing Library (69 testes) |
 | CI | GitHub Actions (lint + typecheck + testes + build + `npm audit` + Gitleaks + Trivy + Semgrep com SARIF + dependency review + OSSF Scorecard) |
 | Deploy | GitHub Pages |
 
