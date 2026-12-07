@@ -69,18 +69,18 @@ Vetores tentados (todos na suíte `src/lib/__tests__/analyze.test.ts`, seção "
 | A1 Nenhum segredo no código | PASSA | Gitleaks no CI (histórico completo); secret scanning + push protection a habilitar após o push inicial |
 | A2 Dependências sem HIGH/CRITICAL | PASSA | `npm audit --audit-level=high` no CI; verificação local 07/12: 0 hits (o único hit do banco de 06/12 é o GHSA-fc5q-39xc-vjpf, **retirado** em 18/11/2026 — verificado na API; não é vulnerabilidade) |
 | A3 SAST bloqueante | PASSA | Semgrep `--severity ERROR --error` no CI |
-| A4 Dependabot alerts + security updates | PASSA* | `dependabot.yml` no repo; habilitação no GitHub a confirmar após o push (ver §7) |
-| A5 Secret scanning + push protection | PASSA* | A habilitar via API após o push; 0 alertas |
+| A4 Dependabot alerts + security updates | PASSA | Habilitado via API em 07/12/2026; 15 PRs de update abertos; 3 alertas médios restantes, só de build/lint (ver §7 #5) |
+| A5 Secret scanning + push protection | PASSA | Habilitado via API em 07/12/2026; 0 alertas de secret scanning; Gitleaks verde no CI |
 | A6 HTTPS em tudo | PASSA com exceção registrada | Ver §6 — os únicos `http://` são os URLs de golpe nos exemplos/testes (dado analisado, nunca buscado) |
 | A7 Security headers (Pages) | PASSA | CSP via `<meta>` no `index.html`; nenhuma dependência externa (sem SRI a aplicar — nada de terceiro) |
 | A8 Erro sem vazar informação | PASSA | Mensagens genéricas; sem stack trace exposto |
 | A9 Validação de entrada | PASSA | Zod (`schemas.ts`); testes de entrada inválida |
 | A10 Resiliência a inconsistência | PASSA | `analyze()` nunca lança para entrada malformada; testes de dado inconsistente |
 | A11 Logs sem dados sensíveis | PASSA | Sem log de conteúdo colado; sem log de chave |
-| A12 CI verde no main | PASSA* | A confirmar no primeiro run do GitHub Actions (local: lint + typecheck + testes + build verdes) |
+| A12 CI verde no main | PASSA | CI + Pages + Scorecard verdes no `main` (último: `d818e44`); local: lint + typecheck + 69 testes + build verdes |
 | A13 README + SECURITY.md | PASSA | Ambos na raiz; SECURITY.md com canal de reporte |
 | A14 Dependências atualizadas, nada EOL | PASSA | Node 20 / React 19 / Vite 6 / Tailwind 4 — todos suportados |
-| A15 Branch protection no main | PASSA* | A habilitar via API após o push (só status checks, sem exigir PR) |
+| A15 Branch protection no main | PASSA | Habilitado via API em 07/12/2026: 4 status checks obrigatórios, `enforce_admins=false`, sem exigir PR |
 | A16 Dependency review em PRs | PASSA | Job `dependency-review` no CI (falha em high) |
 | A17 Actions fixadas por SHA | PASSA | Todas as Actions por SHA completo no `ci.yml`, `pages.yml` e `scorecard.yml` |
 | A18 OSSF Scorecard | PASSA | Workflow `scorecard.yml` (push + semanal) |
@@ -114,11 +114,13 @@ Vetores tentados (todos na suíte `src/lib/__tests__/analyze.test.ts`, seção "
 
 | # | Ação | Status |
 |---|---|---|
-| 1 | Habilitar Dependabot alerts + security updates | A fazer via `github_security.py` após o push |
-| 2 | Habilitar secret scanning + push protection | A fazer via `github_security.py` após o push |
-| 3 | Branch protection no main (só status checks, sem exigir PR) | A fazer via API após o push |
-| 4 | Confirmar CI verde no primeiro run (A12) | A verificar após o push |
-| 5 | Confirmar 0 alertas de code scanning / Dependabot / secret scanning | A verificar após o push |
+| 1 | Habilitar Dependabot alerts + security updates | ✅ Feito (07/12/2026): alerts + security updates ativos via `github_security.py` |
+| 2 | Habilitar secret scanning + push protection | ✅ Feito (07/12/2026): ambos `enabled` via `github_security.py` |
+| 3 | Branch protection no main (só status checks, sem exigir PR) | ✅ Feito (07/12/2026): 4 checks obrigatórios (lint+typecheck+testes+build+audit, Gitleaks, Trivy, Semgrep); `enforce_admins=false`; sem revisão de PR |
+| 4 | Confirmar CI verde no primeiro run (A12) | ✅ Feito: CI + Pages + Scorecard verdes no `main` (último verificado: `d818e44`) |
+| 5 | Confirmar 0 alertas de code scanning / Dependabot / secret scanning | ⚠️ Parcial (07/12/2026): code scanning 0, secret scanning 0. **Dependabot: 3 alertas médios abertos** (eram 5; os 2 de vitest/@vitest-mocker fecharam com o upgrade vitest 3.2.6 → 4.1.12 no commit `d818e44`). Restam: glob 11.1.0 (via workbox-build, build-time) e minimatch 9.0.9 (via @typescript-eslint/typescript-estree) + 10.2.6 (via glob do workbox-build). As versões corrigidas (glob 14.0.6, minimatch 11.0.8) exigem major bump dos upstreams (workbox, typescript-eslint) — forçar via `overrides` quebraria o build/lint; aguardar o upstream (os PRs do Dependabot chegam quando houver versão compatível). Todas são dependências **só de build/lint, nunca embarcadas no PWA**; os padrões de glob/minimatch aqui vêm da configuração do próprio repo, não de entrada de usuário — risco real desprezível. Não descartar como "won't fix": manter aberto e acompanhado. |
+| 6 | Habilitar o GitHub Pages (deploy por Actions) | ✅ Feito (07/12/2026): Pages criado via API (`build_type: workflow`); deploy verde em `https://manoelvictord.github.io/checa-golpe/` |
+| 7 | Corrigir o Scorecard (webapp rejeitava o run) | ✅ Feito (07/12/2026): 1ª falha — permissão global `security-events: write` (restrição do webapp; permissões movidas para o nível do job). 2ª falha — SHA pinado era o do **objeto da tag anotada** v2.4.2, não o do commit ("imposter commit"); corrigido para o commit `05b42c6…`. Scorecard verde desde `ae9db00`; nota agregada 5,1 no primeiro run (antes da branch protection e do SARIF existirem) — melhora nos próximos runs. |
 
 ## 8. Decisões de arquitetura (resumo — detalhe em `docs/architecture.md`)
 
