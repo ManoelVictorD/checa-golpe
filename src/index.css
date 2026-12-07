@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Identidade do Checa-Golpe: semáforo de veredito. Vermelho-alerta,
+     verde-seguro e branco — nunca o navy/teal/âmbar da Armadaine. */
+  --color-alert-50: #fef2f2;
+  --color-alert-100: #fee2e2;
+  --color-alert-500: #dc2626;
+  --color-alert-600: #b91c1c;
+  --color-alert-700: #991b1b;
+  --color-alert-900: #7f1d1d;
+  --color-safe-50: #f0fdf4;
+  --color-safe-100: #dcfce7;
+  --color-safe-500: #22c55e;
+  --color-safe-600: #15803d;
+  --color-safe-700: #166534;
+  --color-safe-900: #14532d;
+  --color-warn-50: #fffbeb;
+  --color-warn-100: #fef3c7;
+  --color-warn-600: #b45309;
+  --color-warn-700: #92400e;
+  --color-ink-900: #1f2937;
+  --color-ink-600: #4b5563;
+  --color-ink-400: #9ca3af;
+  --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+}
+
+html {
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

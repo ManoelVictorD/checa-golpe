@@ -1,0 +1,16 @@
+# Dependabot — atualizações de dependências e de Actions (A4).
+# Os pins por SHA do CI são mantidos pelo Dependabot (ele propõe PR quando
+# sai versão nova do SHA).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
