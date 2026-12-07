@@ -27,7 +27,9 @@ describe('reputationSettingsSchema (A9)', () => {
       reputationSettingsSchema.safeParse({
         enabled: true,
         provider: 'safebrowsing',
-        apiKey: 'AIzaSyAbc123_-x',
+        // Valor fictício, só com o formato permitido (nunca uma chave real
+        // nem com formato de chave de provedor — o Gitleaks barra no CI).
+        apiKey: 'chave-de-teste-valida-123',
       }).success,
     ).toBe(true);
   });
