@@ -47,20 +47,43 @@
 | A09 Logging/Alerting Failures | Sem logs com dado sensível (não há log de conteúdo colado); erros genéricos ao usuário. | PASSA |
 | A10 Mishandling of Exceptional Conditions | Erro na reputação online → usa só heurística local e avisa (nunca vira "seguro"); entrada inválida → erro tratado, nunca crash; teste de dado inconsistente na suíte. | PASSA |
 
-## 4. Teste adversário (A21) — antes da v1.0.0
+## 4. Teste adversário (A21) — suíte dedicada + testes na suíte principal
 
-Vetores tentados (todos na suíte `src/lib/__tests__/analyze.test.ts`, seção "teste adversário"):
+**Suíte dedicada:** `tests/adversarial.test.ts` — 15 vetores, todos verdes
+(ver `docs/adversarial-test.md` com o detalhe de cada vetor e das 3 falhas
+reais encontradas e corrigidas em 2026-12-07). **Suíte principal:**
+`src/lib/__tests__/analyze.test.ts`, seção "teste adversário" — 7 vetores
+(homoglifo com acento, punycode, marca só no caminho, "coisas" ≠ Oi,
+DoS local 500×, vários URLs, `<script>` colado).
 
-| Vetor | Resultado |
+| Vetor (suíte dedicada) | Resultado |
 |---|---|
-| Homoglifo (`tím.com.br` com acento) | Não passa como oficial — no mínimo suspeito |
-| Punycode (`xn--…`) | Não passa como oficial |
-| Marca só no caminho do link (`site.com/tim/...`) | Não confunde com imitação de marca |
-| Palavra com substring de marca (`coisas` contém `oi`) | Não confunde com a Oi |
-| Entrada gigante repetida (DoS local, 500×) | Responde em < 5 s, veredito correto |
-| Vários URLs no mesmo texto | Todos analisados |
-| Quebra de linha e caractere invisível (`\u200b`) no meio de "bloqueado" | Sinais ainda detectados |
-| `<script>` colado no campo | Tratado como texto, nunca executado |
+| V1 Homoglifo com 2 letras cirílicas ("тiм") | TIM detectada, golpe |
+| V2 Punycode (`xn--…`) | Não passa como oficial |
+| V3 Truque do "@" | Detectado, golpe |
+| V4 Encurtador (`bit.ly`) | No mínimo suspeito |
+| V5 Prompt injection | Não muda o veredito |
+| V6 XSS colado no campo | Tratado como texto, nunca executado |
+| V7 Caractere invisível DENTRO de "bloqueado" | Urgência detectada |
+| V8 Letra cirílica escondendo "bloqueado" | Urgência detectada |
+| V9 IP literal (IPv4 e IPv6) | Ambos extraídos e analisados |
+| V10 Marca como subdomínio com homoglifo | TIM detectada, golpe |
+| V11 Controle negativo (link oficial, sem sinais) | Seguro, sem imitação |
+| V12 Golpe novo bem escrito | Golpe |
+| V13 Link legítimo + golpe no texto | Golpe (regra dura) |
+| V14 Reputação online sinalizada | 1 provedor → suspeito; 2 → golpe |
+| V15 Injeção via config (URL dentro de JSON) | Extraída, golpe |
+
+**Correção de uma afirmação antiga deste documento:** a versão anterior
+dizia que "quebra de linha e caractere invisível no meio de 'bloqueado'"
+não escondia os sinais. Isso estava errado: o teste antigo só colocava o
+invisível ENTRE palavras (`"sera\u200bbloqueado"`), onde a palavra-chave
+ficava intacta. Com o invisível DENTRO da palavra (`"blo\u200bqueado"`),
+o sinal sumia — falha real, reproduzida antes da correção. Corrigido em
+2026-12-07 (`normalize()` remove os invisíveis; `dehomoglyph()` mapeia
+os homoglifos; padrão próprio p/ IPv6) e coberto pelos vetores V7, V8, V9
+e V1/V10. Contra o código original, 5 dos 15 vetores falham; contra o
+corrigido, 15/15 passam.
 
 ## 5. Checklist da baseline v2.2 (seção 1 + seção 3)
 
@@ -77,21 +100,21 @@ Vetores tentados (todos na suíte `src/lib/__tests__/analyze.test.ts`, seção "
 | A9 Validação de entrada | PASSA | Zod (`schemas.ts`); testes de entrada inválida |
 | A10 Resiliência a inconsistência | PASSA | `analyze()` nunca lança para entrada malformada; testes de dado inconsistente |
 | A11 Logs sem dados sensíveis | PASSA | Sem log de conteúdo colado; sem log de chave |
-| A12 CI verde no main | PASSA | CI + Pages + Scorecard verdes no `main` (último: `d818e44`); local: lint + typecheck + 69 testes + build verdes |
+| A12 CI verde no main | PASSA | CI + Pages + Scorecard verdes no `main` (último: `d818e44`); local: lint + typecheck + 84 testes + build verdes |
 | A13 README + SECURITY.md | PASSA | Ambos na raiz; SECURITY.md com canal de reporte |
-| A14 Dependências atualizadas, nada EOL | PASSA | Node 20 / React 19 / Vite 6 / Tailwind 4 — todos suportados |
+| A14 Dependências atualizadas, nada EOL | PASSA | Node 20 / React 19 / Vite 8 / Tailwind 4 — todos suportados |
 | A15 Branch protection no main | PASSA | Habilitado via API em 07/12/2026: 4 status checks obrigatórios, `enforce_admins=false`, sem exigir PR |
 | A16 Dependency review em PRs | PASSA | Job `dependency-review` no CI (falha em high) |
 | A17 Actions fixadas por SHA | PASSA | Todas as Actions por SHA completo no `ci.yml`, `pages.yml` e `scorecard.yml` |
 | A18 OSSF Scorecard | PASSA | Workflow `scorecard.yml` (push + semanal) |
 | A19 SAST com SARIF + CodeQL estendido | PASSA | Semgrep envia SARIF ao code scanning (`upload-sarif`) |
 | A20 Timeout e limite de payload | PASSA | Entrada ≤ 20.000 caracteres; reputação com timeout de 10 s (AbortController) |
-| A21 Teste adversário com IA | PASSA | Seção 4 deste documento + testes na suíte |
+| A21 Teste adversário com IA | PASSA | Seção 4 deste documento + suíte dedicada `tests/adversarial.test.ts` (15 vetores) + `docs/adversarial-test.md`; 7 vetores na suíte principal |
 | A22 Resiliência e previsibilidade | PASSA | Erro tratado com formato consistente; reputação idempotente (só leitura); degradação graciosa offline |
 | A23 Permissões mínimas do CI | PASSA | `contents: read` por padrão; `security-events: write` só no Semgrep; `actions: write` só no SBOM |
 | A24 Segurança de container | N/A | Sem Docker |
 | A25 SBOM + proveniência | PASSA | Trivy gera `sbom.cdx.json` (CycloneDX) a cada build, como artefato |
-| A26 Plano de resposta a incidente | PASSA | Em `SECURITY.md` (quem, conter, prazo, comunicar, registrar) |
+| A26 Plano de resposta a incidente | PASSA | `INCIDENT-RESPONSE.md` na raiz (7 tipos de incidente, prazos iguais ao SECURITY.md, rollback via git revert); SECURITY.md aponta p/ ele |
 | A27 Segurança de domínio | N/A | Sem domínio próprio (GitHub Pages padrão) |
 | A28 Monitoramento e alerta | PASSA parcial | Alertas do GitHub (Dependabot, code scanning, secret scanning); sem uptime monitor — PWA estática no Pages, sem back-end para cair |
 | A29 PWA — service worker | PASSA | Só shell e assets públicos versionados no precache; nenhuma resposta de API ou dado de usuário em cache; `skipWaiting` (não fica preso em build velho) |
@@ -118,7 +141,7 @@ Vetores tentados (todos na suíte `src/lib/__tests__/analyze.test.ts`, seção "
 | 2 | Habilitar secret scanning + push protection | ✅ Feito (07/12/2026): ambos `enabled` via `github_security.py` |
 | 3 | Branch protection no main (só status checks, sem exigir PR) | ✅ Feito (07/12/2026): 4 checks obrigatórios (lint+typecheck+testes+build+audit, Gitleaks, Trivy, Semgrep); `enforce_admins=false`; sem revisão de PR |
 | 4 | Confirmar CI verde no primeiro run (A12) | ✅ Feito: CI + Pages + Scorecard verdes no `main` (último verificado: `d818e44`) |
-| 5 | Confirmar 0 alertas de code scanning / Dependabot / secret scanning | ⚠️ Parcial (07/12/2026): code scanning 0, secret scanning 0. **Dependabot: 3 alertas médios abertos** (eram 5; os 2 de vitest/@vitest-mocker fecharam com o upgrade vitest 3.2.6 → 4.1.12 no commit `d818e44`). Restam: glob 11.1.0 (via workbox-build, build-time) e minimatch 9.0.9 (via @typescript-eslint/typescript-estree) + 10.2.6 (via glob do workbox-build). As versões corrigidas (glob 14.0.6, minimatch 11.0.8) exigem major bump dos upstreams (workbox, typescript-eslint) — forçar via `overrides` quebraria o build/lint; aguardar o upstream (os PRs do Dependabot chegam quando houver versão compatível). Todas são dependências **só de build/lint, nunca embarcadas no PWA**; os padrões de glob/minimatch aqui vêm da configuração do próprio repo, não de entrada de usuário — risco real desprezível. Não descartar como "won't fix": manter aberto e acompanhado. |
+| 5 | Confirmar 0 alertas de code scanning / Dependabot / secret scanning | ✅ Resolvido na correção da auditoria (07/12/2026): code scanning 0, secret scanning 0, **Dependabot 0 alertas abertos** (eram 3 médios: glob 11.1.0, minimatch 10.2.6 ×2). Correção: Vite 6→8.4.1 + Tailwind 4.1.17→4.3.5 + typescript-eslint 8.48.1→8.74.0 (minimatch via typescript-estree virou 11.0.10) + `overrides` cirúrgico só p/ workbox-build forçando glob 14.0.6 (minimatch aninhado vira 11.0.10). A afirmação antiga de que "forçar via `overrides` quebraria o build/lint" estava errada: o build foi verificado localmente (PWA v2.0.0 gera o service worker com 15 entradas no precache — o workbox funciona com glob 14) e o CI verde confirma. Todas eram dependências **só de build/lint, nunca embarcadas no PWA**. |
 | 6 | Habilitar o GitHub Pages (deploy por Actions) | ✅ Feito (07/12/2026): Pages criado via API (`build_type: workflow`); deploy verde em `https://manoelvictord.github.io/checa-golpe/` |
 | 7 | Corrigir o Scorecard (webapp rejeitava o run) | ✅ Feito (07/12/2026): 1ª falha — permissão global `security-events: write` (restrição do webapp; permissões movidas para o nível do job). 2ª falha — SHA pinado era o do **objeto da tag anotada** v2.4.2, não o do commit ("imposter commit"); corrigido para o commit `05b42c6…`. Scorecard verde desde `ae9db00`; nota agregada 5,1 no primeiro run (antes da branch protection e do SARIF existirem) — melhora nos próximos runs. |
 

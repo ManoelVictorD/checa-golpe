@@ -32,8 +32,10 @@ Se a vulnerabilidade for um golpe que o app não detecta (falso negativo), isso 
 
 ## Plano de resposta a incidente (A26)
 
+O plano completo está em `INCIDENT-RESPONSE.md` (na raiz). Resumo:
+
 1. **Quem age:** o mantenedor (Manoel Victor Duarte).
-2. **Conter:** se um segredo vazar, revogar/rotacionar imediatamente; se uma dependência vulnerável for confirmada, fixar a versão corrigida e publicar.
+2. **Conter:** se um segredo vazar, revogar/rotacionar imediatamente; se uma dependência vulnerável for confirmada, fixar a versão corrigida e publicar; se o veredito do motor estiver errado, corrigir e fazer deploy (o Pages publica em minutos).
 3. **Prazo:** P0 (crítico) em até 24 h; P1 em até 7 dias.
 4. **Comunicar:** se houver usuário afetado (ex.: dado enviado para lugar errado — o que não deve acontecer por desenho), avisar no README e na release.
 5. **Registrar:** post-mortem curto no THREAT-MODEL.md (o que aconteceu, o que mudou).

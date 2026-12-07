@@ -55,7 +55,7 @@ A aba **Exemplos** traz golpes reais (sem dados pessoais) para testar e aprender
 
 | Camada | Tecnologia |
 |---|---|
-| App | React 19 + Vite 6 + TypeScript 5.9 + Tailwind CSS 4 |
+| App | React 19 + Vite 8 + TypeScript 5.9 + Tailwind CSS 4 |
 | 3D | three.js 0.180 — escudo do veredito (three puro, sem react-three-fiber: um objeto só não justifica o peso) |
 | PWA | vite-plugin-pwa (instalável, offline, share target) |
 | Dados locais | Dexie (IndexedDB) — histórico e configurações |

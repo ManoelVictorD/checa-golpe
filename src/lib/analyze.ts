@@ -89,12 +89,57 @@ export interface InputError {
   message: string;
 }
 
-/** Normaliza para comparação: minúsculas, sem acento, espaços simples. */
+/**
+ * Letras de outros alfabetos que parecem latinas (homoglifos): o golpe
+ * troca uma letra por uma parecida (ex.: "а" cirílico no lugar do "a")
+ * para esconder palavras e marcas da comparação. Mapeadas p/ o latim
+ * antes de qualquer comparação — o texto original nunca é alterado, só
+ * a forma normalizada usada p/ detectar sinais.
+ */
+const HOMOGLYPHS: Record<string, string> = {
+  // Cirílico → latim.
+  а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', х: 'x', у: 'y', і: 'i', ј: 'j',
+  ѕ: 's', һ: 'h', ԁ: 'd', к: 'k', м: 'm', н: 'h', т: 't', в: 'b', г: 'r',
+  // Grego → latim.
+  α: 'a', ε: 'e', ο: 'o', ρ: 'p', ν: 'v', κ: 'k', μ: 'u', ι: 'i', χ: 'x',
+  τ: 't', η: 'n', γ: 'r', ϲ: 'c',
+  // Latim estendido que parece ASCII.
+  ı: 'i', ſ: 's', µ: 'u',
+};
+
+/**
+ * Caracteres invisíveis / de formato: zero-width, controles bidirecionais,
+ * hifen suave, BOM. O golpe os coloca DENTRO de uma palavra ("bloqueado"
+ * com U+200B no meio) para que a comparação não encontre o sinal.
+ * Removidos na normalização.
+ */
+const invisibleRange = (from: number, to: number): string =>
+  Array.from({ length: to - from + 1 }, (_, i) => String.fromCharCode(from + i)).join('');
+const INVISIBLE_CHARS = new RegExp(
+  `[${invisibleRange(0x200b, 0x200f)}${invisibleRange(0x202a, 0x202e)}${invisibleRange(0x2060, 0x2064)}${String.fromCharCode(0xfeff, 0x00ad, 0x180e)}${invisibleRange(0xfff9, 0xfffb)}]`,
+  'g',
+);
+
+/** Mapeia homoglifos (cirílico/grego/latim largo) p/ o latim correspondente. */
+export function dehomoglyph(text: string): string {
+  return [...text]
+    .map((ch) => {
+      const mapped = HOMOGLYPHS[ch];
+      if (mapped) return mapped;
+      const code = ch.codePointAt(0) ?? 0;
+      // Latim de largura total (Ａ-Ｚ, ａ-ｚ) → ASCII.
+      if ((code >= 0xff21 && code <= 0xff3a) || (code >= 0xff41 && code <= 0xff5a)) {
+        return String.fromCodePoint(code - 0xfee0);
+      }
+      return ch;
+    })
+    .join('');
+}
+
+/** Normaliza para comparação: minúsculas, sem acento, sem homoglifo, sem caractere invisível, espaços simples. */
 export function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
+  return dehomoglyph(text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase())
+    .replace(INVISIBLE_CHARS, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -138,13 +183,23 @@ export function registrableDomain(host: string): string {
 
 /** Extrai URLs do texto: com esquema, com www. ou domínio nu (ex.: accdntlm.site). */
 const URL_WITH_SCHEME = /https?:\/\/[^\s<>"'()[\]{}]+/gi;
+/**
+ * Literal IPv6 entre colchetes (ex.: https://[2001:db8::1]/login). O padrão
+ * com esquema exclui `[` e `]`, então o literal IPv6 precisa do padrão
+ * próprio — sem ele, o link nem é extraído e o IP passa batido.
+ */
+const URL_IPV6 = /https?:\/\/\[[0-9a-fA-F:]+\](?::\d+)?(?:\/[^\s<>"'()[\]{}]*)?/gi;
 const URL_WWW = /(?:^|[\s(])www\.[^\s<>"'()[\]{}]+/gi;
 const BARE_DOMAIN =
   /(?:^|[\s("'])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|br|site|xyz|top|click|online|buzz|live|fun|icu|sbs|quest|monster|cyou|work|tk|ml|ga|cf|gq|info|io|me|app|dev|shop|store|link|pro|vip|club|world|today|news|info|biz|us|uk|de|fr|es|pt|it|nl|ru|cn|jp|kr|au|ca|mx|ar|cl|co|pe|uy|py|bo|ve|ec)\b(?:\/[^\s<>"'()[\]{}]*)?)/gi;
 
 function cleanUrlToken(raw: string): string {
-  // Remove pontuação final que faz parte da frase, não do link.
-  return raw.replace(/[.,;:!?)\]}'"”’]+$/g, '').replace(/^[(["'“‘]+/g, '');
+  // Remove pontuação final que faz parte da frase, não do link. Se o token
+  // tem colchete (literal IPv6), o `]` final faz parte do endereço e não é
+  // removido — sem isso, `https://[2001:db8::1]` perderia o `]` e viraria
+  // um endereço inválido.
+  const trailing = raw.includes('[') ? /[.,;:!?)}'"”’]+$/g : /[.,;:!?)\]}'"”’]+$/g;
+  return raw.replace(trailing, '').replace(/^[(["'“‘]+/g, '');
 }
 
 export function extractUrls(text: string): string[] {
@@ -158,6 +213,7 @@ export function extractUrls(text: string): string[] {
     seen.add(key);
     found.push(cleaned);
   };
+  for (const m of text.matchAll(URL_IPV6)) push(m[0]);
   for (const m of text.matchAll(URL_WITH_SCHEME)) push(m[0]);
   for (const m of text.matchAll(URL_WWW)) push(m[0].trim());
   for (const m of text.matchAll(BARE_DOMAIN)) push(m[1]);
@@ -182,7 +238,26 @@ export function inspectUrl(raw: string): UrlFinding | null {
   const isShortener = URL_SHORTENERS.has(registrable) || URL_SHORTENERS.has(host);
   const suspiciousTld = SUSPICIOUS_TLDS.has(tld);
   const isTrusted = TRUSTED_DOMAINS.has(registrable) || TRUSTED_DOMAINS.has(host);
-  const impersonatedBrand = findImpersonatedBrand(host, registrable, isTrusted);
+  // Detecção de marca no endereço NORMALIZADO (homoglifo vira latim): o
+  // endereço real (punycode) esconde a marca do comparador direto. A
+  // checagem de "é o domínio oficial?" continua no endereço real — um
+  // domínio com homoglifo NÃO é o oficial, mesmo parecendo.
+  const cleanCandidate = dehomoglyph(candidate);
+  let parsedClean: URL;
+  try {
+    parsedClean = new URL(cleanCandidate);
+  } catch {
+    parsedClean = parsed;
+  }
+  const hostClean = parsedClean.hostname.toLowerCase();
+  const registrableClean = registrableDomain(hostClean);
+  const impersonatedBrand = findImpersonatedBrand(
+    host,
+    registrable,
+    hostClean,
+    registrableClean,
+    isTrusted,
+  );
   return {
     raw,
     host,
@@ -206,14 +281,25 @@ export function inspectUrl(raw: string): UrlFinding | null {
  * é typosquatting da TIM. Subdomínio de marca oficial não é imitação
  * (ex.: `www.tim.com.br` é a própria TIM).
  */
-function findImpersonatedBrand(host: string, registrable: string, isTrusted: boolean): Brand | null {
+function findImpersonatedBrand(
+  host: string,
+  registrable: string,
+  hostClean: string,
+  registrableClean: string,
+  isTrusted: boolean,
+): Brand | null {
   if (isTrusted) return null;
-  const hostNoTld = registrable.replace(/\.[a-z]{2,}$/, '');
-  const labels = hostNoTld.split(/[^a-z0-9]+/).filter(Boolean);
+  // Domínio oficial (ou subdomínio dele) — checado no endereço REAL: um
+  // endereço com homoglifo parece o oficial, mas não é.
   for (const brand of BRANDS) {
     if (brand.officialDomains.some((d) => registrable === d || host.endsWith(`.${d}`))) {
       return null;
     }
+  }
+  // Imitação — checada no endereço NORMALIZADO (homoglifo vira latim).
+  const hostNoTld = registrableClean.replace(/\.[a-z]{2,}$/, '');
+  const labels = hostNoTld.split(/[^a-z0-9]+/).filter(Boolean);
+  for (const brand of BRANDS) {
     for (const alias of brand.aliases) {
       const aliasNorm = normalize(alias).replace(/[^a-z0-9]/g, '');
       if (aliasNorm.length < 2) continue;
@@ -231,7 +317,7 @@ function findImpersonatedBrand(host: string, registrable: string, isTrusted: boo
         if (aliasNorm.length >= 5 && levenshtein(label, aliasNorm) <= 2) return brand;
       }
       // Marca como subdomínio de outro domínio (tim.accdntlm.site).
-      if (host.split('.').slice(0, -2).includes(aliasNorm)) return brand;
+      if (hostClean.split('.').slice(0, -2).includes(aliasNorm)) return brand;
     }
   }
   return null;
