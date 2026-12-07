@@ -1,0 +1,23 @@
+# Gitleaks — allowlist de falso positivo HISTÓRICO (justificado).
+#
+# O que é: a string 'AIzaSyAbc123_-x' existiu por UM commit
+# (c1650989543c691e5091db8dd6ee9582dc494a04) em
+# src/lib/__tests__/schemas.test.ts, como valor FICTÍCIO de teste de schema.
+# Ela nunca foi uma chave real: "Abc123" é placeholder óbvio, a chave nunca
+# foi usada contra nenhuma API, e o valor foi removido no commit seguinte
+# (408eaa4488dd5158924524edc27ffcf416692084), que o substituiu por
+# 'chave-de-teste-valida-123'.
+#
+# Por que allowlist e não reescrever o histórico: o Gitleaks do CI varre o
+# histórico completo (--log-opts=--all); o blob histórico continua lá. A
+# reescrita do histórico de um repo público já publicado é mais arriscada
+# que a allowlist documentada — e este é o padrão já usado no ecossistema
+# (talent-pulse-ai tem allowlist justificada para fingerprints históricos).
+#
+# O fingerprint é exato (arquivo + regra + linha): só esse achado é
+# ignorado. Qualquer outro segredo — inclusive no mesmo arquivo — continua
+# bloqueando o CI.
+[allowlist]
+fingerprints = [
+  "src/lib/__tests__/schemas.test.ts:generic-api-key:30",
+]
