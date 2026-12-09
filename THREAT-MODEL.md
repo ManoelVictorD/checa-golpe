@@ -95,7 +95,7 @@ corrigido, 15/15 passam.
 | A4 Dependabot alerts + security updates | PASSA | Habilitado via API em 07/12/2026; 15 PRs de update abertos; 3 alertas médios restantes, só de build/lint (ver §7 #5) |
 | A5 Secret scanning + push protection | PASSA | Habilitado via API em 07/12/2026; 0 alertas de secret scanning; Gitleaks verde no CI |
 | A6 HTTPS em tudo | PASSA com exceção registrada | Ver §6 — os únicos `http://` são os URLs de golpe nos exemplos/testes (dado analisado, nunca buscado) |
-| A7 Security headers (Pages) | PASSA | CSP via `<meta>` no `index.html`; nenhuma dependência externa (sem SRI a aplicar — nada de terceiro) |
+| A7 Security headers (Pages) | PASSA | CSP via `<meta>` no `index.html`; nenhuma dependência externa (sem SRI a aplicar — nada de terceiro); frame-buster em `src/main.tsx` (anti-framing — `frame-ancestors` só vale por header) |
 | A8 Erro sem vazar informação | PASSA | Mensagens genéricas; sem stack trace exposto |
 | A9 Validação de entrada | PASSA | Zod (`schemas.ts`); testes de entrada inválida |
 | A10 Resiliência a inconsistência | PASSA | `analyze()` nunca lança para entrada malformada; testes de dado inconsistente |
