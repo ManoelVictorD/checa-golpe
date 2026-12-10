@@ -18,17 +18,11 @@ import {
 const RUNS = Number(process.env.FUZZ_RUNS ?? 1000);
 
 const urlishArb = fc.oneof(
-  fc
-    .stringOf(fc.constantFrom(...'abcdefghijklmnopqrstuvwxyz0123456789.-_/?:@%#'), {
-      minLength: 1,
-      maxLength: 60,
-    })
+  fc.string({ unit: fc.constantFrom(...'abcdefghijklmnopqrstuvwxyz0123456789.-_/?:@%#'), minLength: 1,
+      maxLength: 60, })
     .map((p) => `https://${p}.com/${p}`),
-  fc
-    .stringOf(fc.constantFrom(...'abcdefghijklmnopqrstuvwxyz0123456789'), {
-      minLength: 1,
-      maxLength: 20,
-    })
+  fc.string({ unit: fc.constantFrom(...'abcdefghijklmnopqrstuvwxyz0123456789'), minLength: 1,
+      maxLength: 20, })
     .map((d) => `http://${d}.bit.ly/x`),
 );
 
