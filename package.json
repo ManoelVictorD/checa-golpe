@@ -5,7 +5,7 @@
     "dexie": "4.4.7",
     "react": "19.2.1",
     "react-dom": "19.2.1",
-    "three": "^0.180.0",
+    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "description": "Checa-Golpe — protetor contra golpes para leigos: cola o link ou a mensagem e descobre se é golpe, em linguagem simples. PWA offline, em pt-BR.",
@@ -17,7 +17,7 @@
     "@testing-library/user-event": "14.6.1",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
-    "@types/three": "^0.180.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^4.1.11",
     "dexie-react-hooks": "^4.4.0",
