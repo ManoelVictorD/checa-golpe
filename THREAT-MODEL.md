@@ -150,3 +150,8 @@ corrigido, 15/15 passam.
 - **Monólito modular local:** sem back-end por desenho (privacidade + custo zero). O motor de análise é puro e testável (`src/lib/analyze.ts`); a base de conhecimento é dado versionado (`src/lib/knowledge.ts`).
 - **Fail-closed sempre:** erro de reputação, entrada inválida ou dúvida → "suspeito", nunca "seguro".
 - **Nada de ML/LLM na v1:** heurísticas explícitas e auditáveis — um leigo precisa entender *por que* é golpe, e uma regra legível explica; um modelo não.
+
+## Canary token (A49) — plantado 11/12/2026
+
+- **URL:** https://canarytokens.com/about/feedback/stuff/325cfc98gvqwgj307f0fgb8nj/payments.js — alerta para victorduarterabelo@gmail.com. Tipo URL (nunca credencial): se a URL for acessada, um alerta vai para o e-mail de monitoramento.
+- **Nunca canary do tipo credencial:** tripularia o A1 (Gitleaks) e enfraqueceria a detecção de segredos reais.

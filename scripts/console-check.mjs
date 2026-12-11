@@ -216,10 +216,15 @@ async function main() {
       const skipped = [];
       const seen = new Set();
       const record = (source, level, text, extra = '') => {
-        const key = `${level}\n${text}`;
+        // CWE-117 (passada 4, 11/12/2026): texto do console da PÁGINA é
+        // dado não confiável impresso no log do CI — \r/\n forjam linhas.
+        // Sanitiza no ponto central (texto e extra) antes de guardar.
+        const safe = String(text ?? '').replace(/[\r\n]/g, ' ');
+        const safeExtra = String(extra ?? '').replace(/[\r\n]/g, ' ');
+        const key = `${level}\n${safe}`;
         if (seen.has(key)) return; // mesma mensagem chega por 2 domínios
         seen.add(key);
-        messages.push({ source, level, text, extra });
+        messages.push({ source, level, text: safe, extra: safeExtra });
       };
       // Ruído do AMBIENTE (não do site): o runner não tem GPU e o Chrome
       // cai no renderizador por software (SwiftShader), que emite avisos
