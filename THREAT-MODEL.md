@@ -155,3 +155,28 @@ corrigido, 15/15 passam.
 
 - **URL:** https://canarytokens.com/about/feedback/stuff/325cfc98gvqwgj307f0fgb8nj/payments.js — alerta para victorduarterabelo@gmail.com. Tipo URL (nunca credencial): se a URL for acessada, um alerta vai para o e-mail de monitoramento.
 - **Nunca canary do tipo credencial:** tripularia o A1 (Gitleaks) e enfraqueceria a detecção de segredos reais.
+
+## Correções — auditoria 12/12, passadas 3/4 (frente 1, subconjunto B)
+
+- **Gap 3.1 (importante):** literal IPv6 com IPv4 mapeado
+  (`https://[::ffff:127.0.0.1]/login`) agora é extraído e marcado como IP;
+  `localhost`, `*.local`/`*.internal`/`*.home`/`*.lan` e nome sem domínio são
+  sinalizados como endereço interno (antes sumiam da análise → "seguro").
+- **Gap 3.2 (importante):** truque do "@" só com senha
+  (`https://:senha@exemplo.com`) é detectado (`username || password`).
+- **Gap 3.3 (importante, privacidade):** reputação envia só
+  esquema+host+caminho (sem userinfo/query/fragmento — token não vaza) e a
+  chave do Google Safe Browsing vai no header `X-Goog-Api-Key`, não na query.
+- **Gap 3.4 (melhoria):** Levenshtein com corte por comprimento (rótulo
+  > 63 ou diferença maior que o limiar não roda a matriz).
+- **Gap 3.5 (melhoria):** avisos ignorados do console-check sanitizados
+  contra log injection, igual aos registrados.
+- **Extra:** `registrableDomain` conhece sufixos públicos comuns de dois
+  níveis (`co.uk`, `github.io`, `pages.dev` etc. — lista curta, não é a PSL
+  inteira). Limite conhecido que continua: subdomínio de domínio confiável
+  (`evil.tim.com.br`) é tratado como confiável pelo registrável — desenho
+  aceito, registrado aqui.
+- Os alertas CodeQL/Scorecard SARIF já tinham sido corrigidos na passada 2
+  desta auditoria — não foram refeitos. Novo alerta Scorecard
+  PinnedDependenciesID #1 (fallback `pip install` do Semgrep no CI):
+  fallback removido, instalação só via `pipx install semgrep==1.188.0`.

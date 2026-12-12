@@ -6,8 +6,11 @@
  * (IndexedDB) e nunca vai para o código nem para servidor nosso — não
  * temos servidor.
  *
- * Privacidade: para a reputação, só o ENDEREÇO (URL) é enviado à API
- * pública — nunca o texto da mensagem, nunca dado pessoal. Se a checagem
+ * Privacidade: para a reputação, só esquema + host + caminho do endereço
+ * são enviados à API pública — usuário/senha, query (?token=...) e
+ * fragmento são removidos antes (auditoria 12/12, gap 3.3), e a chave do
+ * Google vai em header, nunca na query string. Nunca o texto da mensagem,
+ * nunca dado pessoal. Se a checagem
  * falhar (sem internet, erro da API, timeout), o app usa só as heurísticas
  * locais e avisa (fail-closed: o erro nunca vira "seguro").
  *
@@ -20,6 +23,21 @@
  */
 
 import type { ReputationFinding } from './analyze';
+
+/**
+ * Reduz o URL ao mínimo para a reputação: esquema + host + caminho.
+ * Remove userinfo, query e fragmento (token de redefinição, código de
+ * rastreio não vazam para Google/PhishTank). URL inválido → null.
+ */
+export function sanitizeUrlForReputation(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return `${parsed.protocol}//${parsed.host}${parsed.pathname}`;
+  } catch {
+    return null;
+  }
+}
 
 /** Timeout da checagem online (A20 — sem travar o app). */
 export const REPUTATION_TIMEOUT_MS = 10_000;
@@ -51,14 +69,17 @@ export async function checkSafeBrowsing(
   apiKey: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<ReputationFinding | null> {
+  const safeUrl = sanitizeUrlForReputation(url);
+  if (safeUrl === null) return null;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REPUTATION_TIMEOUT_MS);
   try {
     const response = await fetchFn(
-      `https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${encodeURIComponent(apiKey)}`,
+      'https://safebrowsing.googleapis.com/v4/threatMatches:find',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Chave em header (gap 3.3): na query ela iria para log de proxy/servidor.
+        headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey },
         body: JSON.stringify({
           client: { clientId: 'checa-golpe', clientVersion: '1.0.0' },
           threatInfo: {
@@ -70,7 +91,7 @@ export async function checkSafeBrowsing(
             ],
             platformTypes: ['ANY_PLATFORM'],
             threatEntryTypes: ['URL'],
-            threatEntries: [{ url }],
+            threatEntries: [{ url: safeUrl }],
           },
         }),
         signal: controller.signal,
@@ -107,11 +128,13 @@ export async function checkPhishTank(
   apiKey: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<ReputationFinding | null> {
+  const safeUrl = sanitizeUrlForReputation(url);
+  if (safeUrl === null) return null;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REPUTATION_TIMEOUT_MS);
   try {
     const body = new URLSearchParams();
-    body.set('url', url);
+    body.set('url', safeUrl);
     body.set('format', 'json');
     body.set('app_key', apiKey);
     const response = await fetchFn('https://checkurl.phishtank.com/checkurl/', {

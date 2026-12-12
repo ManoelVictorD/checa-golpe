@@ -55,6 +55,8 @@ export interface UrlFinding {
   /** Domínio registrável (ex.: accdntlm.site, tim.com.br). */
   registrable: string;
   isIp: boolean;
+  /** Endereço interno/local (localhost, *.local, nome sem domínio): nunca é site de empresa. */
+  isInternalHost: boolean;
   isShortener: boolean;
   suspiciousTld: boolean;
   /** Truque do "@": tudo antes do "@" é falso, o site é o que vem depois. */
@@ -169,6 +171,22 @@ export function levenshtein(a: string, b: string): number {
  */
 const BR_SECOND_LEVELS = new Set(['com', 'gov', 'org', 'net', 'edu', 'mil', 'jus', 'ind', 'agr']);
 
+/**
+ * Sufixos públicos de dois níveis fora do Brasil (auditoria 12/12, passadas
+ * 3/4): sem isto, `evil.co.uk` virava registrável `co.uk` e
+ * `golpe.github.io` virava `github.io` — classificação errada de domínio
+ * estrangeiro/plataforma. Lista curta dos mais comuns (não é a PSL inteira).
+ */
+const PUBLIC_SUFFIXES_2 = new Set([
+  'co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'me.uk',
+  'com.au', 'net.au', 'org.au', 'co.nz', 'org.nz',
+  'co.jp', 'or.jp', 'ne.jp', 'com.cn', 'com.tw', 'co.kr',
+  'com.ar', 'com.co', 'com.pe', 'com.ve', 'com.mx', 'com.uy', 'com.py',
+  'github.io', 'gitlab.io', 'pages.dev', 'workers.dev', 'netlify.app',
+  'vercel.app', 'herokuapp.com', 'blogspot.com', 'wordpress.com',
+  's3.amazonaws.com', 'firebaseapp.com', 'web.app',
+]);
+
 export function registrableDomain(host: string): string {
   const clean = host.toLowerCase().replace(/^\.+|\.+$/g, '');
   const parts = clean.split('.').filter(Boolean);
@@ -176,6 +194,9 @@ export function registrableDomain(host: string): string {
   const secondLast = parts[parts.length - 2];
   const last = parts[parts.length - 1];
   if (last === 'br' && BR_SECOND_LEVELS.has(secondLast)) {
+    return parts.slice(-3).join('.');
+  }
+  if (PUBLIC_SUFFIXES_2.has(`${secondLast}.${last}`)) {
     return parts.slice(-3).join('.');
   }
   return parts.slice(-2).join('.');
@@ -188,7 +209,10 @@ const URL_WITH_SCHEME = /https?:\/\/[^\s<>"'()[\]{}]+/gi;
  * com esquema exclui `[` e `]`, então o literal IPv6 precisa do padrão
  * próprio — sem ele, o link nem é extraído e o IP passa batido.
  */
-const URL_IPV6 = /https?:\/\/\[[0-9a-fA-F:]+\](?::\d+)?(?:\/[^\s<>"'()[\]{}]*)?/gi;
+// O `.` dentro dos colchetes cobre o IPv4-mapeado ([::ffff:127.0.0.1]) —
+// gap 3.1: sem ele o link nem era extraído e o veredito saía "seguro".
+// Userinfo opcional antes do colchete (truque do "@" com IPv6).
+const URL_IPV6 = /https?:\/\/(?:[^@\s/]+@)?\[[0-9a-fA-F:.]+\](?::\d+)?(?:\/[^\s<>\"\'()[\]{}]*)?/gi;
 const URL_WWW = /(?:^|[\s(])www\.[^\s<>"'()[\]{}]+/gi;
 const BARE_DOMAIN =
   /(?:^|[\s("'])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|br|site|xyz|top|click|online|buzz|live|fun|icu|sbs|quest|monster|cyou|work|tk|ml|ga|cf|gq|info|io|me|app|dev|shop|store|link|pro|vip|club|world|today|news|info|biz|us|uk|de|fr|es|pt|it|nl|ru|cn|jp|kr|au|ca|mx|ar|cl|co|pe|uy|py|bo|ve|ec)\b(?:\/[^\s<>"'()[\]{}]*)?)/gi;
@@ -231,7 +255,18 @@ export function inspectUrl(raw: string): UrlFinding | null {
     return null;
   }
   const host = parsed.hostname.toLowerCase();
-  if (!host || host === 'localhost') return null;
+  if (!host) return null;
+  // Gap 3.1: localhost/endereço interno NÃO some da análise — ele é
+  // sinalizado (link de mensagem apontando para dentro da rede/do aparelho
+  // nunca é site de empresa; antes o sinal http se perdia e saía "seguro").
+  const isInternalHost =
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.home') ||
+    host.endsWith('.lan') ||
+    !host.includes('.');
   const registrable = registrableDomain(host);
   const tld = registrable.split('.').pop() ?? '';
   const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith('[');
@@ -264,11 +299,13 @@ export function inspectUrl(raw: string): UrlFinding | null {
     scheme: parsed.protocol === 'https:' ? 'https' : parsed.protocol === 'http:' ? 'http' : 'outro',
     registrable,
     isIp,
+    isInternalHost,
     isShortener,
     suspiciousTld,
-    // O parser de URL separa o "usuário" do endereço: se existe usuário,
-    // o link usa o truque do "@" (ex.: https://tim.com.br@accdntlm.site).
-    hasUserinfoTrick: parsed.username.length > 0,
+    // O parser de URL separa o "usuário" do endereço: se existe usuário
+    // OU senha, o link usa o truque do "@" (ex.: https://tim.com.br@accdntlm.site
+    // e também https://:senha@exemplo.com — gap 3.2, só a senha presente).
+    hasUserinfoTrick: parsed.username.length > 0 || parsed.password.length > 0,
     impersonatedBrand,
     isTrusted,
   };
@@ -313,8 +350,13 @@ function findImpersonatedBrand(
         // Nome da marca dentro do domínio (timbrasil, correios-entrega).
         if (label.includes(aliasNorm) && label !== aliasNorm) return brand;
         // Nome parecido (typosquatting): distância pequena em nome curto.
-        if (aliasNorm.length >= 3 && levenshtein(label, aliasNorm) <= 1) return brand;
-        if (aliasNorm.length >= 5 && levenshtein(label, aliasNorm) <= 2) return brand;
+        // Corte por comprimento (gap 3.4): rótulo gigante (entrada de até
+        // 20 mil chars) não pode rodar Levenshtein quadrático por marca —
+        // se os tamanhos diferem mais que o limiar, a distância já estourou.
+        if (label.length > 63) continue;
+        const diff = Math.abs(label.length - aliasNorm.length);
+        if (aliasNorm.length >= 3 && diff <= 1 && levenshtein(label, aliasNorm) <= 1) return brand;
+        if (aliasNorm.length >= 5 && diff <= 2 && levenshtein(label, aliasNorm) <= 2) return brand;
       }
       // Marca como subdomínio de outro domínio (tim.accdntlm.site).
       if (hostClean.split('.').slice(0, -2).includes(aliasNorm)) return brand;
@@ -389,6 +431,16 @@ export function analyze(input: string): AnalysisResult | InputError {
         title: 'O link é só um número, não um nome de site',
         detail:
           'Site de empresa mostra o nome dela no endereço. Link que é só número (ex.: 192.168.0.1) esconde quem está por trás.',
+        weight: 30,
+      });
+    }
+    if (url.isInternalHost) {
+      add({
+        id: `interno-${url.registrable}`,
+        category: 'link',
+        title: 'O link aponta para um endereço interno, não para um site',
+        detail:
+          'Endereço como localhost ou nome de rede interna não é site de empresa — é o próprio aparelho ou a rede de casa/empresa. Link de mensagem assim é truque.',
         weight: 30,
       });
     }

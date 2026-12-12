@@ -264,7 +264,11 @@ async function main() {
           // que também aparecem no console do DevTools — é o que garante
           // que nada passe batido (ex.: diretiva ignorada via <meta>).
           if (e.source === 'rendering' && RENDERING_NOISE.test(e.text ?? '')) {
-            skipped.push({ source: `log:${e.source}`, level: e.level ?? 'info', text: e.text ?? '' });
+            // CWE-117 (gap 3.5): ignorado também é impresso no log — sanitiza
+            // igual ao record() (replace é a última operação, constante nova).
+            const safeText = String(e.text ?? '').replace(/[\r\n]/g, ' ');
+            const safeLevel = String(e.level ?? 'info').replace(/[\r\n]/g, ' ');
+            skipped.push({ source: 'log:rendering', level: safeLevel, text: safeText });
             return;
           }
           record(`log:${e.source ?? 'unknown'}`, e.level ?? 'info', e.text ?? '', e.url ?? '');
