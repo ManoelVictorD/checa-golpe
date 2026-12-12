@@ -212,7 +212,7 @@ const URL_WITH_SCHEME = /https?:\/\/[^\s<>"'()[\]{}]+/gi;
 // O `.` dentro dos colchetes cobre o IPv4-mapeado ([::ffff:127.0.0.1]) —
 // gap 3.1: sem ele o link nem era extraído e o veredito saía "seguro".
 // Userinfo opcional antes do colchete (truque do "@" com IPv6).
-const URL_IPV6 = /https?:\/\/(?:[^@\s/]+@)?\[[0-9a-fA-F:.]+\](?::\d+)?(?:\/[^\s<>\"\'()[\]{}]*)?/gi;
+const URL_IPV6 = /https?:\/\/(?:[^@\s/]+@)?\[[0-9a-fA-F:.]+\](?::\d+)?(?:\/[^\s<>"'()[\]{}]*)?/gi;
 const URL_WWW = /(?:^|[\s(])www\.[^\s<>"'()[\]{}]+/gi;
 const BARE_DOMAIN =
   /(?:^|[\s("'])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|br|site|xyz|top|click|online|buzz|live|fun|icu|sbs|quest|monster|cyou|work|tk|ml|ga|cf|gq|info|io|me|app|dev|shop|store|link|pro|vip|club|world|today|news|info|biz|us|uk|de|fr|es|pt|it|nl|ru|cn|jp|kr|au|ca|mx|ar|cl|co|pe|uy|py|bo|ve|ec)\b(?:\/[^\s<>"'()[\]{}]*)?)/gi;
