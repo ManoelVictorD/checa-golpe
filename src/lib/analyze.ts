@@ -480,7 +480,9 @@ export function analyze(input: string): AnalysisResult | InputError {
         title: 'O link tem um "@" no meio — truque para enganar',
         detail:
           'Tudo antes do "@" é falso: o site de verdade é o que vem depois. Golpe usa isso para fingir que é outro site.',
-        weight: 25,
+        // 30 = suspeito sozinho, como os outros sinais fortes de link
+        // (http/IP/encurtador): truque do "@" nunca é endereço legítimo.
+        weight: 30,
       });
     }
     const hyphens = (url.registrable.match(/-/g) ?? []).length;
