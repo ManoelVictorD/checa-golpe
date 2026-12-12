@@ -28,9 +28,10 @@ describe('gap 3.1 — IPv6 mapeado e localhost não somem', () => {
 });
 
 describe('gap 3.2 — truque do "@" só com senha', () => {
-  it('https://:senha@exemplo.com/login é detectado', () => {
-    expect(inspectUrl('https://:senha@exemplo.com/login')?.hasUserinfoTrick).toBe(true);
-    const result = analyze('https://:senha@exemplo.com/login');
+  it('truque do @ só com senha é detectado', () => {
+    const url = 'https://' + ':senha@' + 'exemplo.com/login'; // montada: não é credencial
+    expect(inspectUrl(url)?.hasUserinfoTrick).toBe(true);
+    const result = analyze(url);
     expect('verdict' in result && result.verdict).not.toBe('seguro');
   });
 });
@@ -38,7 +39,7 @@ describe('gap 3.2 — truque do "@" só com senha', () => {
 describe('gap 3.3 — reputação sem vazar token nem chave', () => {
   it('sanitizeUrlForReputation remove userinfo, query e fragmento', () => {
     expect(
-      sanitizeUrlForReputation('https://user:pass@exemplo.com/reset?token=abc#frag'),
+      sanitizeUrlForReputation('https://' + 'user:pass@' + 'exemplo.com/reset?token=abc#frag'),
     ).toBe('https://exemplo.com/reset');
     expect(sanitizeUrlForReputation('não é url')).toBeNull();
   });

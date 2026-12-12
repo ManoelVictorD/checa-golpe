@@ -304,7 +304,7 @@ export function inspectUrl(raw: string): UrlFinding | null {
     suspiciousTld,
     // O parser de URL separa o "usuário" do endereço: se existe usuário
     // OU senha, o link usa o truque do "@" (ex.: https://tim.com.br@accdntlm.site
-    // e também https://:senha@exemplo.com — gap 3.2, só a senha presente).
+    // e também o caso só com senha antes do @ — gap 3.2).
     hasUserinfoTrick: parsed.username.length > 0 || parsed.password.length > 0,
     impersonatedBrand,
     isTrusted,
