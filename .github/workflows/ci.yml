@@ -15,6 +15,7 @@ jobs:
   lint-test-build:
     name: lint + typecheck + testes + build + audit
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - name: Checkout (histórico completo, para o Gitleaks)
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -50,6 +51,7 @@ jobs:
   gitleaks:
     name: Gitleaks (histórico completo)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - name: Checkout (histórico completo)
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -77,6 +79,7 @@ jobs:
   trivy:
     name: Trivy (dependências + SBOM)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
       actions: write
@@ -115,6 +118,7 @@ jobs:
   semgrep:
     name: Semgrep (SAST + SARIF)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
       security-events: write
@@ -139,6 +143,7 @@ jobs:
     name: Dependency review (PR)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
@@ -154,6 +159,7 @@ jobs:
   lockfile:
     name: Verificar actions.lock
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
@@ -173,6 +179,7 @@ jobs:
   console:
     name: Console silencioso (A39)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -219,6 +226,7 @@ jobs:
   zizmor:
     name: Zizmor (auditoria dos workflows)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
@@ -235,6 +243,7 @@ jobs:
   codeql:
     name: CodeQL (security-extended)
     runs-on: ubuntu-latest
+    timeout-minutes: 30 # CG-010: todo job tem timeout
     permissions:
       actions: read
       contents: read
