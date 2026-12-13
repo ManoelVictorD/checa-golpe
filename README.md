@@ -112,3 +112,9 @@ O que a v1 **não** faz (de propósito): não é antivírus, não varre o aparel
 ## Licença
 
 MIT — ver [`LICENSE`](LICENSE).
+
+## Canário de detecção (A49)
+
+Este repositório tem um canário de detecção (tripwire) plantado: https://canarytokens.com/about/feedback/stuff/325cfc98gvqwgj307f0fgb8nj/payments.js
+
+Se essa URL for acessada, um alerta é disparado para o mantenedor — é o alarme de que alguém está sondando o repositório. Não acesse a URL do canário.
