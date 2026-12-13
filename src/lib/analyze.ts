@@ -215,7 +215,17 @@ const URL_WITH_SCHEME = /https?:\/\/[^\s<>"'()[\]{}]+/gi;
 const URL_IPV6 = /https?:\/\/(?:[^@\s/]+@)?\[[0-9a-fA-F:.]+\](?::\d+)?(?:\/[^\s<>"'()[\]{}]*)?/gi;
 const URL_WWW = /(?:^|[\s(])www\.[^\s<>"'()[\]{}]+/gi;
 const BARE_DOMAIN =
-  /(?:^|[\s("'])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|br|site|xyz|top|click|online|buzz|live|fun|icu|sbs|quest|monster|cyou|work|tk|ml|ga|cf|gq|info|io|me|app|dev|shop|store|link|pro|vip|club|world|today|news|info|biz|us|uk|de|fr|es|pt|it|nl|ru|cn|jp|kr|au|ca|mx|ar|cl|co|pe|uy|py|bo|ve|ec)\b(?:\/[^\s<>"'()[\]{}]*)?)/gi;
+  /(?:^|[\s("'])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|br|site|xyz|top|click|online|buzz|live|fun|icu|sbs|quest|monster|cyou|work|tk|ml|ga|cf|gq|info|io|me|app|dev|shop|store|link|pro|vip|club|world|today|news|info|biz|us|uk|de|fr|es|pt|it|nl|ru|cn|jp|kr|au|ca|mx|ar|cl|co|pe|uy|py|bo|ve|ec|ly|gd|cc|gy|id|at|gl|st|vc|gg|ai|in|is|to|be|sh)\b(?:\/[^\s<>"'()[\]{}]*)?)/gi;
+
+/**
+ * Truque do "@" SEM esquema (auditoria 13/12): `nubank.com.br@evil.example`
+ * extraía só `nubank.com.br` (a parte falsa, confiável) e saía "seguro".
+ * O token inteiro entra na análise — inspectUrl separa usuário/host e o
+ * sinal hasUserinfoTrick dispara. Exige domínio dos dois lados do "@"
+ * para e-mail comum (contato@empresa.com.br) não virar link.
+ */
+const BARE_AT_TRICK =
+  /(?:^|[\s("'])((?:[a-z0-9-]+\.)+[a-z]{2,}@[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s<>"'()[\]{}]*)?)/gi;
 
 function cleanUrlToken(raw: string): string {
   // Remove pontuação final que faz parte da frase, não do link. Se o token
@@ -240,7 +250,18 @@ export function extractUrls(text: string): string[] {
   for (const m of text.matchAll(URL_IPV6)) push(m[0]);
   for (const m of text.matchAll(URL_WITH_SCHEME)) push(m[0]);
   for (const m of text.matchAll(URL_WWW)) push(m[0].trim());
-  for (const m of text.matchAll(BARE_DOMAIN)) push(m[1]);
+  const atTricks: string[] = [];
+  for (const m of text.matchAll(BARE_AT_TRICK)) {
+    atTricks.push(m[1].toLowerCase());
+    push(m[1]);
+  }
+  for (const m of text.matchAll(BARE_DOMAIN)) {
+    // A parte falsa (antes do @) e o host real já entraram no token
+    // inteiro — não duplicar como domínio solto (a falsa é "confiável").
+    const bare = m[1].toLowerCase();
+    if (atTricks.some((t) => t.startsWith(`${bare}@`) || t.split('@')[1]?.startsWith(bare))) continue;
+    push(m[1]);
+  }
   return found;
 }
 
@@ -520,6 +541,25 @@ export function analyze(input: string): AnalysisResult | InputError {
         weight: 10,
       });
     }
+  }
+
+  // Esquema perigoso colado na mensagem (auditoria 13/12): javascript:,
+  // data:text/html, file:///, intent:// não são link de empresa — no
+  // mínimo suspeito. Espaços/invisíveis removidos antes (navegador ignora
+  // tab/quebra dentro do esquema: "java\tscript:" executa igual).
+  const compacto = normalize(text).replace(/\s+/g, '');
+  if (/(?:javascript|vbscript):/.test(compacto) ||
+      /data:(?:text\/html|application\/|image\/svg)/.test(compacto) ||
+      /file:\/\//.test(compacto) ||
+      /intent:\/\//.test(compacto)) {
+    add({
+      id: 'esquema-perigoso',
+      category: 'link',
+      title: 'A mensagem traz um endereço que executa código ou abre o aparelho',
+      detail:
+        'Endereço começando com javascript:, data:, file: ou intent: não é site de empresa — é truque para executar código ou abrir aplicativo/arquivo do seu aparelho. Não toque.',
+      weight: 30,
+    });
   }
 
   // ---- Heurísticas de TEXTO ----

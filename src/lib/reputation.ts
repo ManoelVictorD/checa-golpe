@@ -6,9 +6,9 @@
  * (IndexedDB) e nunca vai para o código nem para servidor nosso — não
  * temos servidor.
  *
- * Privacidade: para a reputação, só esquema + host + caminho do endereço
+ * Privacidade: para a reputação, só esquema + host do endereço são
  * são enviados à API pública — usuário/senha, query (?token=...) e
- * fragmento são removidos antes (auditoria 12/12, gap 3.3), e a chave do
+ * fragmento são removidos antes (12/12 gap 3.3; caminho fora na 13/12), e a chave do
  * Google vai em header, nunca na query string. Nunca o texto da mensagem,
  * nunca dado pessoal. Se a checagem
  * falhar (sem internet, erro da API, timeout), o app usa só as heurísticas
@@ -25,18 +25,57 @@
 import type { ReputationFinding } from './analyze';
 
 /**
- * Reduz o URL ao mínimo para a reputação: esquema + host + caminho.
- * Remove userinfo, query e fragmento (token de redefinição, código de
- * rastreio não vazam para Google/PhishTank). URL inválido → null.
+ * Reduz o URL ao mínimo para a reputação: esquema + host, sem caminho.
+ * Remove userinfo, caminho, query e fragmento (token de redefinição em
+ * /redefinir/<token> não vaza para Google/PhishTank — auditoria 13/12).
+ * URL inválido → null.
  */
 export function sanitizeUrlForReputation(url: string): string | null {
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
-    return `${parsed.protocol}//${parsed.host}${parsed.pathname}`;
+    return `${parsed.protocol}//${parsed.host}/`;
   } catch {
     return null;
   }
+}
+
+/** Teto da resposta da API de reputação (auditoria 13/12). */
+export const REPUTATION_MAX_RESPONSE_BYTES = 64 * 1024;
+
+/**
+ * Lê JSON com teto de tamanho: resposta gigante (API comprometida ou
+ * MITM) não estoura a memória do aparelho. Acima do teto ou JSON
+ * inválido → null (fail-closed: vira "não deu para checar").
+ */
+async function readJsonCapped<T>(response: Response): Promise<T | null> {
+  const declared = Number(response.headers.get('content-length') ?? 0);
+  if (declared > REPUTATION_MAX_RESPONSE_BYTES) return null;
+  if (!response.body) {
+    const text = await response.text();
+    if (text.length > REPUTATION_MAX_RESPONSE_BYTES) return null;
+    return JSON.parse(text) as T;
+  }
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > REPUTATION_MAX_RESPONSE_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(merged)) as T;
 }
 
 /** Timeout da checagem online (A20 — sem travar o app). */
@@ -98,7 +137,8 @@ export async function checkSafeBrowsing(
       },
     );
     if (!response.ok) return null;
-    const data = (await response.json()) as SafeBrowsingResponse;
+    const data = await readJsonCapped<SafeBrowsingResponse>(response);
+    if (data === null) return null;
     if (data.matches && data.matches.length > 0) {
       const types = [...new Set(data.matches.map((m) => m.threatType ?? 'ameaça'))].join(', ');
       return {
@@ -144,7 +184,8 @@ export async function checkPhishTank(
       signal: controller.signal,
     });
     if (!response.ok) return null;
-    const data = (await response.json()) as PhishTankResponse;
+    const data = await readJsonCapped<PhishTankResponse>(response);
+    if (data === null) return null;
     const r = data.results;
     if (r?.in_database && r.valid) {
       return {

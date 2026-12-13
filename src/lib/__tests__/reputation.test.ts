@@ -20,7 +20,8 @@ describe('Google Safe Browsing (mock de fetch)', () => {
     expect(result?.provider).toBe('Google Safe Browsing');
     // Só o URL vai no body — nunca o texto da mensagem.
     const body = JSON.parse(capturedBody);
-    expect(body.threatInfo.threatEntries).toEqual([{ url: 'http://accdntlm.site/x' }]);
+    // Sem caminho (auditoria 13/12): só esquema + host saem do aparelho.
+    expect(body.threatInfo.threatEntries).toEqual([{ url: 'http://accdntlm.site/' }]);
   });
 
   it('retorna não marcado quando não há matches', async () => {
