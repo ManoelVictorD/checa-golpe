@@ -37,10 +37,10 @@ describe('gap 3.2 — truque do "@" só com senha', () => {
 });
 
 describe('gap 3.3 — reputação sem vazar token nem chave', () => {
-  it('sanitizeUrlForReputation remove userinfo, query e fragmento', () => {
+  it('sanitizeUrlForReputation remove userinfo, caminho, query e fragmento', () => {
     expect(
       sanitizeUrlForReputation('https://' + 'user:pass@' + 'exemplo.com/reset?token=abc#frag'),
-    ).toBe('https://exemplo.com/reset');
+    ).toBe('https://exemplo.com/');
     expect(sanitizeUrlForReputation('não é url')).toBeNull();
   });
 
@@ -62,7 +62,8 @@ describe('gap 3.3 — reputação sem vazar token nem chave', () => {
     const headers = capturedInit?.headers as Record<string, string>;
     expect(headers['X-Goog-Api-Key']).toBe('chave-teste');
     expect(String(capturedInit?.body)).not.toContain('segredo');
-    expect(String(capturedInit?.body)).toContain('https://exemplo.com/reset');
+    expect(String(capturedInit?.body)).toContain('https://exemplo.com/');
+    expect(String(capturedInit?.body)).not.toContain('/reset');
   });
 });
 
