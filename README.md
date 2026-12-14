@@ -118,3 +118,6 @@ MIT — ver [`LICENSE`](LICENSE).
 Este repositório tem um canário de detecção (tripwire) plantado: https://canarytokens.com/about/feedback/stuff/325cfc98gvqwgj307f0fgb8nj/payments.js
 
 Se essa URL for acessada, um alerta é disparado para o mantenedor — é o alarme de que alguém está sondando o repositório. Não acesse a URL do canário.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).

@@ -181,13 +181,13 @@ corrigido, 15/15 passam.
   PinnedDependenciesID #1 (fallback `pip install` do Semgrep no CI):
   fallback removido, instalação só via `pipx install semgrep==1.188.0`.
 
-## Cobertura por catálogo de ameaças (A57–A64) — 13/12/2026
+## Cobertura por catálogo de ameaças (A57–A64) — 13/12/2026, revisada em 14/12/2026 (frente 1, bloco A)
 
 Fechamento da auditoria integral: cobertura declarada **por catálogo e por
 superfície**, nunca absoluta. Catálogos: OWASP Top10 2025/ASVS 5/API 2023/
 LLM+Agentic 2026/MCP, MITRE ATT&CK/ATLAS, CWE Top25 2025, NIST CSF2/SSDF/
 AI RMF, CIS v8.1, CISA KEV, STRIDE/LINDDUN, SLSA v1.2, LGPD/ANPD.
-Superfície deste repo: web.
+Superfície deste repo: PWA web estática 100% local: service worker (shell público), IndexedDB com histórico do texto colado e chave opcional do usuário, share target por URL e chamada opcional desligada por padrão a API externa de reputação. Sem backend nem conta.
 Nível ASVS (A58): L1 aplicável (estático/sem login). Achado mapeia ASVS+OWASP+CWE.
 Evidência automatizada presente: Gitleaks+TruffleHog `--results=verified,unknown` (action injeta `--fail`; repetir a flag quebra o CLI — provado em log 13/12); SBOM CycloneDX em CI; ZAP baseline agendado; fuzz em CI; uptime horário Pages (A28); console silencioso A39 em CI.
 KEV∩inventário (A60): catálogo CISA KEV 2026.12.11 (11/12/2026) × alertas
@@ -204,42 +204,42 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | # | Ameaça (catálogo) | Aplicação | Prevenção/detecção/teste/evidência ou motivo do N/A |
 |---|---|---|---|
 | 1 | Broken Access Control/IDOR/BOLA | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 2 | Misconfiguration/headers/CSP | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 3 | Supply chain/pacote malicioso | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 2 | Misconfiguration/headers/CSP | aplicável | Prevenção: texto colado limitado a 20.000 caracteres (src/lib/analyze.ts) e schemas Zod em src/lib/schemas.ts; share target limpa a URL após leitura (src/App.tsx). Detecção: fuzz (fuzz/fuzz-analyze.ts) e CodeQL/Semgrep. Teste/evidência: src/lib/__tests__/analyze.test.ts e schemas.test.ts. |
+| 3 | Supply chain/pacote malicioso | aplicável | Prevenção: package-lock.json com npm ci; service worker só com shell/asset público. Detecção: Trivy, Socket, dependency-review e Dependabot npm+actions. Teste/evidência: jobs trivy/socket/dependency-review em ci.yml. |
 | 4 | Injection | N/A | superfície inexistente neste repo (backend/ia/mcp) — nunca por improbabilidade |
-| 5 | XSS | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 6 | SSRF | N/A | superfície inexistente neste repo (backend/mcp) — nunca por improbabilidade |
+| 5 | XSS | aplicável | Prevenção: React sem dangerouslySetInnerHTML, CSP script-src 'self' com connect-src restrito aos dois destinos de reputação, frame-buster em src/main.tsx. Detecção: console-check via CDP e ZAP. Teste/evidência: job console em ci.yml e experience.test.tsx. |
+| 6 | SSRF | aplicável | Prevenção: reputação opcional desligada por padrão só chama destinos fixos na CSP (Safe Browsing/PhishTank), enviando só esquema+host via sanitizeUrlForReputation, chave em header, timeout com AbortController e teto de resposta de 64 KiB. Detecção: testes de reputação com URL hostil. Teste/evidência: src/lib/__tests__/reputation.test.ts e src/lib/reputation.ts. |
 | 7 | Auth quebrada/credential stuffing | N/A | superfície inexistente neste repo (auth) — nunca por improbabilidade |
-| 8 | Phishing/deepfake IA (humano) | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 9 | Segredo vazado | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 8 | Phishing/deepfake IA (humano) | aplicável | Prevenção: o produto ensina a reconhecer golpe e nunca pede senha/conta; chave opcional é do próprio usuário no provedor dele. Detecção: canário A49 nominal e security.txt público. Teste/evidência: canary-trava.yml e SECURITY.md. |
+| 9 | Segredo vazado | aplicável | Prevenção: chave de reputação fica só no IndexedDB do aparelho, nunca no repo nem em servidor; nenhum segredo no cliente. Detecção: Gitleaks + TruffleHog e pre-commit. Teste/evidência: job gitleaks em ci.yml com .gitleaks.toml useDefault. |
 | 10 | Crypto fraca/JWT | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
 | 11 | Desserialização/upload/path traversal | N/A | superfície inexistente neste repo (backend/desktop/mcp) — nunca por improbabilidade |
 | 12 | XXE/zip-slip | N/A | superfície inexistente neste repo (backend/desktop) — nunca por improbabilidade |
-| 13 | Rate limit/custo/DoS | N/A | superfície inexistente neste repo (backend/ia/mcp) — nunca por improbabilidade |
+| 13 | Rate limit/custo/DoS | aplicável | Prevenção: teto de entrada de 20.000 caracteres, no máximo 3 URLs por checagem de reputação, timeout e teto de 64 KiB de resposta; histórico com poda automática (200 itens/90 dias). Detecção: fuzz da análise. Teste/evidência: db-retencao.test.ts (14/12/2026) e fuzz/fuzz-analyze.ts. |
 | 14 | Prompt injection | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
 | 15 | Excessive agency/tool misuse MCP | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
 | 16 | Tool poisoning/memória/RAG | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
 | 17 | Vazamento prompt/PII em LLM | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
 | 18 | Modelo ML malicioso/pickle | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
-| 19 | CI/CD poisoning/PPE | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 20 | Conta bot/GitHub roubada | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 21 | KEV sem patch | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 19 | CI/CD poisoning/PPE | aplicável | Prevenção: actions por SHA + actions.lock, permissões mínimas, sem pull_request_target. Detecção: zizmor, Scorecard e lockfile em CI. Teste/evidência: jobs zizmor/lockfile em ci.yml. |
+| 20 | Conta bot/GitHub roubada | aplicável | Prevenção: publicação só pelo pages.yml; CODEOWNERS define dono. Detecção: canário A49, uptime e ZAP. Teste/evidência: INCIDENT-RESPONSE.md. |
+| 21 | KEV sem patch | aplicável | Prevenção: lockfile congelado e npm ci reproduzível. Detecção: Trivy + Dependabot npm/actions e KEV×inventário acima. Teste/evidência: job trivy em ci.yml. |
 | 22 | Container/K8s privilegiado | N/A | superfície inexistente neste repo (docker/k8s) — nunca por improbabilidade |
 | 23 | Cloud IAM/rede exposta | N/A | superfície inexistente neste repo (cloud/k8s) — nunca por improbabilidade |
 | 24 | IoT credencial/OTA/debug | N/A | superfície inexistente neste repo (iot) — nunca por improbabilidade |
 | 25 | Mobile storage/pinning | N/A | superfície inexistente neste repo (mobile) — nunca por improbabilidade |
 | 26 | Desktop auto-update/segredo binário | N/A | superfície inexistente neste repo (desktop) — nunca por improbabilidade |
-| 27 | Insider/offboarding | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 28 | Físico: tela/dispositivo | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 29 | Privacidade/LGPD/RIPD | N/A | superfície inexistente neste repo (auth/backend/dados) — nunca por improbabilidade |
+| 27 | Insider/offboarding | aplicável | Prevenção: mantenedor único em CODEOWNERS; texto de usuário nunca entra no repo. Detecção: Gitleaks no histórico. Teste/evidência: dependency-review em PR. |
+| 28 | Físico: tela/dispositivo | aplicável | Prevenção: histórico é local e apagável; sem conta/sessão para sequestrar — risco residual é acesso físico ao aparelho, declarado. Detecção: botão de apagar histórico e poda automática limitam exposição. Teste/evidência: src/db/db.ts (clearHistory + poda). |
+| 29 | Privacidade/LGPD/RIPD | aplicável | Prevenção: texto colado pode ter dado pessoal de terceiros — fica só no IndexedDB, com poda de 200 itens/90 dias e apagar manual; reputação recebe só esquema+host, nunca o texto. Detecção: testes de sanitização de URL e de retenção. Teste/evidência: reputation.test.ts e db-retencao.test.ts. |
 | 30 | Webhook replay/pagamento | N/A | superfície inexistente neste repo (pagamento) — nunca por improbabilidade |
-| 31 | Race/TOCTOU | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 32 | DNS takeover/email spoof | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 33 | Localhost/dev server exposto | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 34 | Extensão editor/navegador maliciosa | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 35 | Malware que chama LLM/agente atacante | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 31 | Race/TOCTOU | aplicável | Prevenção: gravação e poda do histórico são sequenciais no saveCheck (add → podarHistorico) sobre o mesmo IndexedDB, sem escrita concorrente de rede. Detecção: teste da seleção de poda. Teste/evidência: selecionarIdsParaPoda em src/db/db.ts com db-retencao.test.ts. |
+| 32 | DNS takeover/email spoof | aplicável | Prevenção: PWA no github.io padrão, sem domínio próprio nem DNS do projeto. Detecção: uptime.yml e canário A49. Teste/evidência: ausência de CNAME no repo. |
+| 33 | Localhost/dev server exposto | aplicável | Prevenção: dev server do Vite sem host exposto por padrão; produto publicado é estático. Detecção: revisão de vite.config.ts e zizmor. Teste/evidência: config conferida na auditoria 14/12/2026. |
+| 34 | Extensão editor/navegador maliciosa | aplicável | Prevenção: CSP script-src 'self' e connect-src fechado limitam injeção de extensão na página. Detecção: console-check via CDP. Teste/evidência: job console em ci.yml. |
+| 35 | Malware que chama LLM/agente atacante | aplicável | Prevenção: sem LLM/agente; mensagem de golpe colada é dado analisado por regras, nunca instrução executada. Detecção: fuzz e testes adversariais da análise. Teste/evidência: tests/adversarial.test.ts. |
 | 36 | Data poisoning/backdoor | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
 | 37 | Roubo de modelo/inferência | N/A | superfície inexistente neste repo (ia) — nunca por improbabilidade |
 | 38 | Backup/ransomware/restore | N/A | superfície inexistente neste repo (backend/dados) — nunca por improbabilidade |
-| 39 | Log forjado/ausente | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 40 | Licença/acessibilidade/performance | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 39 | Log forjado/ausente | N/A | superfície inexistente: sem servidor nem log central; histórico local é do usuário e apagável — nunca por improbabilidade |
+| 40 | Licença/acessibilidade/performance | aplicável | Prevenção: linguagem simples para leigos, veredito com motivos em texto e alvos de toque grandes; funciona offline como PWA. Detecção: console silencioso via CDP e ZAP. Teste/evidência: docs/MATRIZ-TESTES.md (axe/E2E offline como gaps declarados). |
