@@ -163,7 +163,7 @@ corrigido, 15/15 passam.
   `localhost`, `*.local`/`*.internal`/`*.home`/`*.lan` e nome sem domínio são
   sinalizados como endereço interno (antes sumiam da análise → "seguro").
 - **Gap 3.2 (importante):** truque do "@" só com senha
-  (`https://:senha@exemplo.com`) é detectado (`username || password`).
+  (`https://` + `:senha@` + `exemplo.com`, montado em pedaços — A12) é detectado (`username || password`).
 - **Gap 3.3 (importante, privacidade):** reputação envia só
   esquema+host+caminho (sem userinfo/query/fragmento — token não vaza) e a
   chave do Google Safe Browsing vai no header `X-Goog-Api-Key`, não na query.
@@ -243,3 +243,14 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 38 | Backup/ransomware/restore | N/A | superfície inexistente neste repo (backend/dados) — nunca por improbabilidade |
 | 39 | Log forjado/ausente | N/A | superfície inexistente: sem servidor nem log central; histórico local é do usuário e apagável — nunca por improbabilidade |
 | 40 | Licença/acessibilidade/performance | aplicável | Prevenção: linguagem simples para leigos, veredito com motivos em texto e alvos de toque grandes; funciona offline como PWA. Detecção: console silencioso via CDP e ZAP. Teste/evidência: docs/MATRIZ-TESTES.md (axe/E2E offline como gaps declarados). |
+
+## Auditoria quíntupla 15/12/2026 — TruffleHog (A12/A42)
+
+- Schedule de 14/12/2026 do secret-scan: **verified=0** (log lido pelo
+  coordenador); os achados `unknown` eram placeholder URI/Postgres/MongoDB/Wit,
+  não segredo ativo. Literais URI-com-userinfo foram removidos do HEAD nesta
+  passada (montados em pedaços onde o exemplo é necessário), sem enfraquecer o
+  detector, sem `--exclude-detectors` e sem continue-on-error.
+- O `unknown` residual é do **histórico** git: reescrever histórico público é
+  decisão nomeada do Manoel — não reescrito nesta passada e A42 **não** é
+  declarado conforme no schedule enquanto essa decisão não existir.

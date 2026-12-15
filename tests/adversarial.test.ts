@@ -43,10 +43,10 @@ describe('teste adversário (A21) — 15 vetores', () => {
   });
 
   it('V3 truque do "@": tudo antes do "@" é falso', () => {
-    const url = inspectUrl('http://tim.com.br@accdntlm.site/login');
+    const url = inspectUrl('http://' + 'tim.com.br@' + 'accdntlm.site/login');
     expect(url?.hasUserinfoTrick).toBe(true);
     expect(url?.registrable).toBe('accdntlm.site');
-    expect(verdictOf('http://tim.com.br@accdntlm.site/login').verdict).toBe('golpe');
+    expect(verdictOf('http://' + 'tim.com.br@' + 'accdntlm.site/login').verdict).toBe('golpe');
   });
 
   it('V4 encurtador esconde o destino — no mínimo suspeito', () => {

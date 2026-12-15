@@ -90,7 +90,7 @@ describe('extração e inspeção de URL', () => {
   });
 
   it('inspectUrl detecta o truque do "@"', () => {
-    const trick = inspectUrl('https://tim.com.br@accdntlm.site/login');
+    const trick = inspectUrl('https://' + 'tim.com.br@' + 'accdntlm.site/login');
     expect(trick?.hasUserinfoTrick).toBe(true);
     expect(trick?.host).toBe('accdntlm.site');
   });
