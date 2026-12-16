@@ -15,6 +15,7 @@
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.0",
     "@testing-library/user-event": "14.6.1",
+    "@types/node": "24.19.4",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@types/three": "^0.187.0",
@@ -26,6 +27,7 @@
     "fast-check": "^4.11.0",
     "globals": "16.5.0",
     "jsdom": "27.4.0",
+    "playwright-core": "1.65.2",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.74.0",
@@ -50,7 +52,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:coverage": "vitest run --coverage",
+    "test:mutation": "node scripts/mutation-check.mjs",
+    "test:performance": "node scripts/performance-budget.mjs"
   },
   "type": "module",
   "version": "1.0.0"

@@ -1,0 +1,9 @@
+{
+  "dir": "dist",
+  "base": "/checa-golpe/",
+  "toolsDir": ".",
+  "entry": "index.html",
+  "budgetBytes": 1284429,
+  "budgetMs": 14164,
+  "nota": "medido na elevação onda 11 (16/12/2026): 1116005 bytes, load 7082ms; budget = medido + margem registrada (bytes +15%+1KiB, load x2 ou +3s); estouro reprova o CI"
+}

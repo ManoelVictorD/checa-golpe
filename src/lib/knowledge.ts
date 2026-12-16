@@ -9,6 +9,10 @@
  */
 
 /** Marca conhecida + domínios oficiais dela (para detectar typosquatting). */
+/** Frescor (A87): data da última revisão desta base; teto de 365 dias
+ * travado em src/lib/__tests__/elevacao-guard.test.ts. */
+export const ATUALIZADO_EM = '2026-12-16';
+
 export interface Brand {
   /** Nome como aparece nas mensagens ("TIM", "Caixa", "Correios"). */
   name: string;
