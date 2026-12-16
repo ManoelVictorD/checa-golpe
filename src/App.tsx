@@ -295,7 +295,7 @@ export default function App() {
       )}
       {/* Topo */}
       <header className="sticky top-0 z-10 border-b-2 border-alert-600 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <LogoShield size={40} />
           <div>
             <h1 className="font-display text-xl font-extrabold leading-none tracking-tight">
@@ -306,7 +306,7 @@ export default function App() {
             </p>
           </div>
         </div>
-        <nav className="mx-auto flex max-w-2xl flex-wrap gap-1 px-4 pb-2" aria-label="Seções do app">
+        <nav className="mx-auto flex max-w-6xl flex-wrap gap-1 px-4 pb-2" aria-label="Seções do app">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -323,9 +323,10 @@ export default function App() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-5">
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-5">
         {tab === 'checar' && (
-          <>
+          <div className="lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-start lg:gap-8">
+          <div>
             {/* Faixa de confiança */}
             <div className="flex items-start gap-3 rounded-2xl bg-safe-50 p-4 ring-1 ring-safe-600/20">
               <Shield verdict="seguro" size={44} />
@@ -397,7 +398,23 @@ export default function App() {
                 />
               )}
             </div>
-          </>
+          </div>
+          {/* Painel lateral desktop: a coluna estreita central com vazio
+              dos lados parecia inacabada (auditoria 16/12/2026). */}
+          <aside className="mt-8 rounded-2xl bg-white p-5 ring-1 ring-ink-400/20 lg:sticky lg:top-32 lg:mt-0" aria-label="Sinais que entregam o golpe">
+            <h2 className="font-display text-lg font-extrabold tracking-tight">Sinais que entregam o golpe</h2>
+            <ul className="mt-3 space-y-3 text-sm leading-relaxed text-ink-600">
+              <li><strong className="text-ink-900">Urgência e ameaça:</strong> “bloqueado em 24h”, “última chance”, “conta será encerrada”.</li>
+              <li><strong className="text-ink-900">Link estranho:</strong> endereço parecido com o do banco, mas com letras trocadas ou domínio esquisito.</li>
+              <li><strong className="text-ink-900">Pedido de segredo:</strong> senha, código do SMS ou Pix para “confirmar” a conta — banco nenhum pede isso.</li>
+              <li><strong className="text-ink-900">Prêmio do nada:</strong> você ganhou algo sem ter participado de nada, mas precisa pagar uma taxa.</li>
+            </ul>
+            <button type="button" onClick={() => setTab('exemplos')} className="mt-4 w-full rounded-2xl bg-alert-50 px-4 py-3 text-sm font-bold text-alert-700 ring-1 ring-alert-600/20 transition hover:bg-alert-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-alert-600/40">
+              Ver exemplos reais de golpe
+            </button>
+            <p className="mt-3 text-xs leading-relaxed text-ink-400">Na dúvida, não clique: abra o aplicativo oficial da empresa ou ligue para o número do cartão.</p>
+          </aside>
+          </div>
         )}
 
         {tab === 'historico' && (
@@ -695,7 +712,7 @@ export default function App() {
       </main>
 
       <footer className="border-t-2 border-alert-600 bg-white">
-        <div className="mx-auto max-w-2xl px-4 py-4 text-center">
+        <div className="mx-auto max-w-6xl px-4 py-4 text-center">
           <p className="text-xs leading-relaxed text-ink-400">
             Checa-Golpe — protetor contra golpes para leigos. Grátis, sem conta, offline.
             <br />
