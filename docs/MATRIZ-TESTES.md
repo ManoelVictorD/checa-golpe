@@ -57,7 +57,7 @@ branches ≥ 85; mutação ampliar a lista de mutantes dirigidos; budget apertar
 a margem a cada passada. Axe/visual-regression/monolito de interface
 **aguardam a pausa de design** (nenhuma mudança visual nesta onda).
 
-- **Coverage com threshold bloqueante (A82)**: linhas 97.46 / funções 95.55 / branches 88.88 / statements 92.68 → threshold 97/95/88/92. Comando no CI de
+- **Coverage com threshold bloqueante (A82)**: linhas 97.46 / funções 95.55 / branches 89.28 / statements 92.95 → threshold 97/95/89/92 (ratchet re-medido na retomada da onda 11, 16/12/2026, sobre o HEAD da frente de design a482f45). Comando no CI de
   push: `npm run test:coverage` (Vitest v8) ou `coverage run -m pytest` +
   `coverage report` (Python, `fail_under` no `pyproject.toml`).
 - **Mutação dirigida com break 100% (A83)**: 3 mutantes nomeados nos módulos

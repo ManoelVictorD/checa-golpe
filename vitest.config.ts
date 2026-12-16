@@ -9,7 +9,7 @@ export default defineConfig({
       reporter: ['text', 'json-summary'],
       include: ['src/lib/**'],
       exclude: ['src/lib/__tests__/**'],
-      thresholds: { statements: 92, branches: 88, functions: 95, lines: 97 },
+      thresholds: { statements: 92, branches: 89, functions: 95, lines: 97 },
     },
     
     environment: 'jsdom',
