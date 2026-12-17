@@ -41,3 +41,4 @@ coverage/
 
 # PWA / cache local de dev
 *.tsbuildinfo
+qa-visual-actual/

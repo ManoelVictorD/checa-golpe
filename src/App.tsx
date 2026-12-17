@@ -365,7 +365,7 @@ export default function App() {
                 {input.length.toLocaleString('pt-BR')} / {MAX_INPUT_LENGTH.toLocaleString('pt-BR')} caracteres
               </p>
               {error && (
-                <p role="alert" className="mt-2 rounded-2xl bg-alert-50 p-3 text-sm font-bold text-alert-700 ring-1 ring-alert-600/30">
+                <p role="alert" data-estado="erro" className="mt-2 rounded-2xl bg-alert-50 p-3 text-sm font-bold text-alert-700 ring-1 ring-alert-600/30">
                   {error}
                 </p>
               )}
@@ -424,7 +424,7 @@ export default function App() {
               Tudo fica só no seu aparelho. Apague quando quiser — ninguém mais vê isso.
             </p>
             {history.length === 0 ? (
-              <p className="mt-5 rounded-2xl bg-alert-50 p-4 text-base text-ink-600 ring-1 ring-alert-600/20">
+              <p data-estado="vazio" className="mt-5 rounded-2xl bg-alert-50 p-4 text-base text-ink-600 ring-1 ring-alert-600/20">
                 Nenhuma verificação ainda. Cole uma mensagem na aba Checar e veja o veredito aqui.
               </p>
             ) : (
@@ -675,7 +675,7 @@ export default function App() {
               </p>
 
               {settingsError && (
-                <p role="alert" className="mt-3 rounded-2xl bg-alert-50 p-3 text-sm font-bold text-alert-700 ring-1 ring-alert-600/30">
+                <p role="alert" data-estado="erro" className="mt-3 rounded-2xl bg-alert-50 p-3 text-sm font-bold text-alert-700 ring-1 ring-alert-600/30">
                   {settingsError}
                 </p>
               )}

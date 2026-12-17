@@ -1,0 +1,38 @@
+{
+  "dir": "dist",
+  "base": "/checa-golpe/",
+  "toolsDir": ".",
+  "entry": "index.html",
+  "baselineDir": "tests/visual-baselines",
+  "maxDiffRatio": 0.045,
+  "settleMs": 1200,
+  "esperarTexto": "O que chegou para você",
+  "estados": {
+    "bloquear": [
+      "assets/[^/]+\\.js"
+    ],
+    "vazio": {
+      "acoes": [
+        {
+          "clicar": "text=Histórico"
+        }
+      ],
+      "esperarTexto": "Nenhuma verificação ainda"
+    },
+    "erro": {
+      "acoes": [
+        {
+          "clicar": "text=Ajustes"
+        },
+        {
+          "clicar": "text=Ligar a checagem de reputação online"
+        },
+        {
+          "clicar": "text=Salvar ajustes"
+        }
+      ],
+      "esperarTexto": "cole a sua chave gratuita"
+    }
+  },
+  "nota": "fechamento 17/12/2026: baselines 1440/768/390 conferidas visualmente; fontes embarcadas (fontsource); teto diff 4,5% cross-env registrado; axe critical/serious e console-zero reprovam"
+}

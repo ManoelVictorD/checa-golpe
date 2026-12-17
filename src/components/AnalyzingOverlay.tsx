@@ -54,6 +54,7 @@ export function AnalyzingOverlay({ onDone }: { onDone: () => void }) {
       role="status"
       aria-live="polite"
       aria-label="Checando a mensagem"
+      data-estado="carregando"
     >
       <div className="w-full max-w-md">
         {/* Radar: o escaneamento acontecendo */}

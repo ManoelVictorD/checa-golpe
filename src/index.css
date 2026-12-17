@@ -21,7 +21,7 @@
   --color-warn-700: #92400e;
   --color-ink-900: #1f2937;
   --color-ink-600: #4b5563;
-  --color-ink-400: #9ca3af;
+  --color-ink-400: #5f6b7a; /* contraste AA sobre branco (axe 17/12: #9ca3af reprovava) */
   --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
 }
@@ -127,3 +127,12 @@ button:active { transform: scale(0.98); }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Estado carregando (fechamento 17/12/2026, A95): skeleton de boot
+   visível até o script principal renderizar; removido na renderização.
+   Sem layout shift: altura mínima reservada, spinner com reduced-motion. */
+.estado-carregando{display:flex;flex-direction:column;gap:.8rem;align-items:flex-start;max-width:1120px;margin:2rem auto;padding:1.2rem;min-height:180px;font-weight:600}
+.estado-carregando-spinner{width:28px;height:28px;border-radius:50%;border:4px solid currentColor;border-top-color:transparent;opacity:.75;animation:estado-girar .9s linear infinite}
+.estado-carregando-barra{display:block;width:min(420px,80%);height:14px;border-radius:7px;background:currentColor;opacity:.18}
+@keyframes estado-girar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.estado-carregando-spinner{animation:none}}
