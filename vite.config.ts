@@ -11,6 +11,13 @@ export default defineConfig({
     // abaixo do limite de 2 MB do Workbox) — o aviso de chunk grande não
     // se aplica aqui.
     chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        // Code-splitting (ESP-04/15): three e react em chunks proprios,
+        // cacheaveis e fora do caminho critico do veredito.
+        manualChunks: { three: ['three'], react: ['react', 'react-dom'] },
+      },
+    },
   },
   plugins: [
     // Sem este plugin, o Tailwind v4 não gera NENHUMA classe utilitária:

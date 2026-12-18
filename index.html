@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" lang="pt-BR" lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,7 +25,17 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <title>Checa-Golpe — descubra se é golpe antes de clicar</title>
-  </head>
+  <style data-elevacao-a11y>
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;padding:.6rem 1rem;background:#111827;color:#fff;z-index:9999}
+.skip-link:focus{left:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<meta property="og:title" content="Checa-Golpe 🛡️">
+<meta property="og:description" content="Checa-Golpe — protetor contra golpes para leigos: cola o link ou a mensagem e descobre se é golpe, em linguagem simples. PWA offline, em pt-BR.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+</head>
   <body>
     <div id="root"><div class="estado-carregando" data-estado="carregando" role="status" aria-live="polite" aria-busy="true" style="font-family:system-ui,sans-serif;padding:3rem 1.5rem;text-align:center;color:#7f1d1d;font-weight:700"><span aria-hidden="true" style="display:block;font-size:2.5rem">🛡</span>Carregando o Checa-Golpe…</div></div>
     <noscript>
