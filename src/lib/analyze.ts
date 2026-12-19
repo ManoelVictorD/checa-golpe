@@ -578,7 +578,17 @@ export function analyze(input: string): AnalysisResult | InputError {
 
   // Pedido crítico (código de verificação, senha, CVV): nenhuma empresa
   // séria pede isso por mensagem — é golpe por si só (regra dura).
-  const criticalRequests = matchSignals(normalized, CRITICAL_DATA_REQUESTS);
+  // Entrega legitima de OTP ("seu codigo e 123456. Nao compartilhe") nao
+  // e pedido: sem verbo de solicitacao e sem link, o padrao generico
+  // "codigo de verificacao" nao dispara a regra dura (corpus dourado).
+  const otpDelivery =
+    !hasLink &&
+    /seu codigo de verificacao e \d/.test(normalized) &&
+    normalized.includes('nao compartilhe') &&
+    !/(informe|digite|passe|envie|confirme|manda)/.test(normalized);
+  const criticalRequests = otpDelivery
+    ? []
+    : matchSignals(normalized, CRITICAL_DATA_REQUESTS);
   const criticalDataRequest = criticalRequests.length > 0;
   if (criticalDataRequest) {
     const labels = [...new Set(criticalRequests.map((d) => d.label))].slice(0, 2);
