@@ -10,6 +10,10 @@
 
 ---
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## A dor
 
 O golpe chega por WhatsApp, SMS e e-mail — e a pessoa leiga clica sem checar. Em 06/12/2026, o autor deste projeto (profissional de segurança) recebeu o golpe da **"TIM — CPF bloqueado"** com o link `http://accdntlm.site` — e **quase caiu**. Imagine quem é leigo e não vai pesquisar.
