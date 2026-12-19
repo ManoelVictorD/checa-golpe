@@ -15,7 +15,11 @@ export default defineConfig({
       output: {
         // Code-splitting (ESP-04/15): three e react em chunks proprios,
         // cacheaveis e fora do caminho critico do veredito.
-        manualChunks: { three: ['three'], react: ['react', 'react-dom'] },
+        manualChunks(id: string) {
+          if (id.includes('node_modules/three')) return 'three';
+          if (id.includes('node_modules/react')) return 'react';
+          return undefined;
+        },
       },
     },
   },
