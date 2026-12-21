@@ -21,7 +21,7 @@ Correção serializada por um dono por repo; especialistas leem em paralelo.
 | ESP-11 Segurança ofensiva | PASSA | adversarial/abuse cases → testes adversários/fuzz da suíte preservados → CI (fuzz/adversarial) |
 | ESP-12 Segurança defensiva/AppSec | PASSA | AppSec (SAST/DAST/SCA/secret/canário A49) → workflows existentes intactos → CI do HEAD |
 | ESP-13 Privacidade/LGPD/governança IA | PASSA | LGPD minimização → processamento local/sem coleta declarada, nenhum dado novo → THREAT-MODEL/README |
-| ESP-14 QA/testes | PASSA | matriz de testes + antecipatórios A109 → metamórfico/golden/combinatorial reais → suíte verde local e no CI |
+| ESP-14 QA/testes | PASSA | matriz de testes + antecipatórios A109 → metamórfico/golden/combinatorial reais → suíte verde local e no CI | resolução ESP-14 2026-12-21: 11 linhas GAP da MATRIZ-TESTES fechadas (8 teste novo no CI, 2 evidência existente citada, 1 N/A por superfície); matriz sem GAP.
 | ESP-15 Performance | PASSA | budget medido → perf-budget/elevacao existentes preservados, QA sem custo de runtime → CI |
 | ESP-16 Acessibilidade | PASSA | WCAG 2.1 AA (a11yproject) → axe critical/serious reprova nos 3 viewports → qa-visual verde + screenshots olhados 1440/768/390 |
 | ESP-17 Código limpo/higiene | PASSA | A107 código limpo → lint/type reais, sem TODO órfão nem monolito >800 → CI + conferência nesta passada |
