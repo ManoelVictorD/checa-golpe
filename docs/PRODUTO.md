@@ -1,6 +1,6 @@
-# Produto — Checa-Golpe 🛡️
+# Produto - Checa-Golpe 🛡️
 
-Checa-Golpe — protetor contra golpes para leigos: cola o link ou a mensagem e descobre se é golpe, em linguagem simples. PWA offline, em pt-BR.
+Checa-Golpe - protetor contra golpes para leigos: cola o link ou a mensagem e descobre se é golpe, em linguagem simples. PWA offline, em pt-BR.
 
 ## Persona
 Quem sente a dor que este projeto resolve, no contexto de uso real
@@ -72,9 +72,9 @@ funcional e disfuncional for aplicado a amostra real.
 | Orientação do que fazer depois, inclusive se já clicou | Desempenho | Reduz o dano quando a checagem chega tarde |
 | Compartilhar direto do WhatsApp, SMS ou e-mail para o app | Atrativa | Tira o copiar e colar, que é onde a pessoa leiga desiste |
 | Aba Aprenda com os golpes mais comuns e exemplos reais | Atrativa | Transforma susto em aprendizado sem virar curso |
-| Histórico de verificações guardado só no aparelho | Indiferente para a maioria | Útil para rever, mas ninguém abre o app pelo histórico |
+| Histórico de verificações guardado só no aparelho | Indiferente | Útil para rever, mas ninguém abre o app pelo histórico |
 | Cadastro com conta e histórico na nuvem | Reversa | Cria senha para esquecer e cópia remota de mensagem sensível, contra a proposta |
-| Reputação online opcional com chave do próprio usuário | Indiferente para a maioria | Ajuda quem já é técnico; para a pessoa leiga é ajuste que ela não vai fazer |
+| Reputação online opcional com chave do próprio usuário | Indiferente | Ajuda quem já é técnico; para a pessoa leiga é ajuste que ela não vai fazer |
 
 Regra de lançamento: funcionalidade obrigatória incompleta reprova o
 lançamento. Indiferente ou reversa não entra sem justificativa
