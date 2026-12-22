@@ -66,12 +66,40 @@ export interface UrlFinding {
   isTrusted: boolean;
 }
 
+/**
+ * Campo extraído da mensagem colada, com confiança e origem rastreáveis
+ * (A165): cada link extraído registra de onde veio (documento de origem
+ * e posição no texto) e com que confiança foi reconhecido como link.
+ * Abaixo do limiar declarado, o campo é marcado `nao_confirmado` para
+ * revisão humana, nunca tratado como fato confirmado.
+ */
+export interface CampoExtraido {
+  campo: 'url';
+  valor: string;
+  /** Confiança da extração, 0 a 1 (esquema explícito > www. > domínio nu). */
+  confianca: number;
+  origem: {
+    documento: 'mensagem-colada';
+    /** Posição inicial do valor no texto analisado. */
+    posicaoInicio: number;
+    /** Posição final (exclusiva) do valor no texto analisado. */
+    posicaoFim: number;
+  };
+  /** `confirmado` no limiar ou acima; abaixo, exige revisão. */
+  revisao: 'confirmado' | 'nao_confirmado';
+}
+
+/** Limiar de confiança da extração: abaixo dele, revisão humana. */
+export const LIMIAR_CONFIANCA_EXTRACAO = 0.8;
+
 export interface AnalysisResult {
   verdict: Verdict;
   /** Pontuação de risco, 0 (nada suspeito) a 100 (golpe certo). */
   score: number;
   inputKind: InputKind;
   urls: UrlFinding[];
+  /** Campos extraídos com confiança, origem e marca de revisão (A165). */
+  extracoes: CampoExtraido[];
   reasons: Reason[];
   /** O que fazer agora, em linguagem simples, na ordem certa. */
   guidance: string[];
@@ -263,6 +291,36 @@ export function extractUrls(text: string): string[] {
     push(m[1]);
   }
   return found;
+}
+
+/**
+ * Extração com proveniência (A165): os mesmos links de `extractUrls`,
+ * cada um como campo com confiança, origem (documento e posição no
+ * texto) e marca de revisão. Link com esquema explícito é extração
+ * quase certa; domínio nu pode ser texto comum, fica abaixo do limiar
+ * e sai como `nao_confirmado` para revisão, sem virar fato.
+ */
+export function extrairCamposComOrigem(text: string): CampoExtraido[] {
+  return extractUrls(text).map((valor) => {
+    const posicaoInicio = text.indexOf(valor);
+    const confianca = /^https?:\/\//i.test(valor)
+      ? 0.99
+      : /^www\./i.test(valor)
+        ? 0.9
+        : 0.6;
+    return {
+      campo: 'url',
+      valor,
+      confianca,
+      origem: {
+        documento: 'mensagem-colada',
+        posicaoInicio,
+        posicaoFim: posicaoInicio + valor.length,
+      },
+      revisao:
+        confianca >= LIMIAR_CONFIANCA_EXTRACAO ? 'confirmado' : 'nao_confirmado',
+    };
+  });
 }
 
 /** Analisa um URL já extraído e devolve os achados estruturados. */
@@ -705,7 +763,16 @@ export function analyze(input: string): AnalysisResult | InputError {
       ? 'Não encontrei sinais de golpe nesta mensagem — mas nenhum verificador acerta sempre. Se algo parecer estranho, confirme no aplicativo oficial ou no site digitando o endereço você mesmo.'
       : 'Esta análise usa sinais conhecidos de golpe e pode errar. Na dúvida, não clique e confirme pelo canal oficial da empresa.';
 
-  return { verdict, score, inputKind, urls, reasons, guidance, caveat };
+  return {
+    verdict,
+    score,
+    inputKind,
+    urls,
+    extracoes: extrairCamposComOrigem(text),
+    reasons,
+    guidance,
+    caveat,
+  };
 }
 
 function buildGuidance(verdict: Verdict, hasLink: boolean, urls: UrlFinding[]): string[] {

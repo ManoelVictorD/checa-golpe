@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LIMIAR_CONFIANCA_EXTRACAO,
   analyze,
+  extrairCamposComOrigem,
   extractUrls,
   inspectUrl,
   levenshtein,
@@ -300,5 +302,56 @@ describe('orientação (guidance)', () => {
   it('todo resultado traz o aviso honesto (caveat)', () => {
     const result = verdictOf('https://www.tim.com.br');
     expect(result.caveat.length).toBeGreaterThan(20);
+  });
+});
+
+describe('extração com confiança, origem e revisão (A165)', () => {
+  it('link com esquema: confiança alta, origem com posição exata', () => {
+    const texto = 'clique em https://exemplo.com/login agora';
+    const [campo] = extrairCamposComOrigem(texto);
+    expect(campo).toEqual({
+      campo: 'url',
+      valor: 'https://exemplo.com/login',
+      confianca: 0.99,
+      origem: {
+        documento: 'mensagem-colada',
+        posicaoInicio: 10,
+        posicaoFim: 35,
+      },
+      revisao: 'confirmado',
+    });
+    expect(texto.slice(campo!.origem.posicaoInicio, campo!.origem.posicaoFim))
+      .toBe(campo!.valor);
+  });
+
+  it('www. fica acima do limiar; domínio nu fica nao_confirmado', () => {
+    const [www] = extrairCamposComOrigem('acesse www.exemplo.com hoje');
+    expect(www!.confianca).toBe(0.9);
+    expect(www!.confianca).toBeGreaterThanOrEqual(LIMIAR_CONFIANCA_EXTRACAO);
+    expect(www!.revisao).toBe('confirmado');
+    const [nu] = extrairCamposComOrigem('acesse exemplo.com hoje');
+    expect(nu!.valor).toBe('exemplo.com');
+    expect(nu!.confianca).toBe(0.6);
+    expect(nu!.confianca).toBeLessThan(LIMIAR_CONFIANCA_EXTRACAO);
+    expect(nu!.revisao).toBe('nao_confirmado');
+    expect(nu!.origem.posicaoInicio).toBe(7);
+  });
+
+  it('sem link, nenhuma extração; resultado carrega as extrações', () => {
+    expect(extrairCamposComOrigem('mensagem sem link nenhum')).toEqual([]);
+    const result = verdictOf('veja https://exemplo.com e exemplo.org');
+    expect(result.extracoes.map((c) => c.valor)).toEqual([
+      'https://exemplo.com',
+      'exemplo.org',
+    ]);
+    expect(result.extracoes.map((c) => c.revisao)).toEqual([
+      'confirmado',
+      'nao_confirmado',
+    ]);
+    for (const campo of result.extracoes) {
+      expect(campo.origem.documento).toBe('mensagem-colada');
+      expect(campo.origem.posicaoFim - campo.origem.posicaoInicio)
+        .toBe(campo.valor.length);
+    }
   });
 });

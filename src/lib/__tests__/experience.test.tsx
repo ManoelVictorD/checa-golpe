@@ -12,6 +12,7 @@ const GOLPE_RESULT: AnalysisResult = {
   score: 100,
   inputKind: 'misto',
   urls: [],
+  extracoes: [],
   reasons: [
     {
       id: 'urgencia',
