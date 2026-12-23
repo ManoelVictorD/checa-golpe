@@ -11,10 +11,18 @@
 //   renderiza nada e o pai usa o escudo 2D (SVG) — nunca quebra o app.
 // - prefers-reduced-motion: quadro estático, sem rotação nem pulso.
 // - O canvas é aria-hidden: o significado vem do texto do veredito.
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { Verdict } from '../lib/analyze';
 import { prefersReducedMotion } from '../lib/motion';
+import {
+  MonitorQualidadeAdaptativa,
+  classificaGpuTier,
+  particulasDoTier,
+  perfilQualidadeAdaptativa,
+  pixelRatioDoTier,
+  sondaSinaisGpu,
+} from '../lib/gpu-quality';
 import { Shield } from './Shield';
 
 const VERDICT_COLOR: Record<Verdict, number> = {
@@ -64,23 +72,17 @@ function buildMark(verdict: Verdict): THREE.Group {
   return group;
 }
 
-// Detecta WebGL criando um canvas descartável e pedindo um contexto.
-// É o mesmo teste que o construtor do WebGLRenderer faz — se falhar aqui,
-// o renderer falharia também. Roda uma vez (useMemo), sem estado.
-function webglSupported(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    return !!(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
+// Tier de GPU medido (A169): sonda de sinais + classificacao. Sem
+// WebGL o tier e 'sem-webgl' e o escudo 2D assume como fallback.
 
 export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: number }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const verdictRef = useRef(verdict);
-  // WebGL é uma capacidade fixa do aparelho: detectada uma vez, no render.
-  const webglOk = useMemo(() => webglSupported(), []);
+  // Tier medido uma vez, no render: define antialias, pixelRatio,
+  // particulas e rotacao automatica da cena (A169).
+  const tierInicial = useMemo(() => classificaGpuTier(sondaSinaisGpu()), []);
+  const [falhaWebgl, setFalhaWebgl] = useState(false);
+  const webglOk = tierInicial !== 'sem-webgl' && !falhaWebgl;
 
   // Mantém a ref sincronizada com o veredito atual para o loop de animação
   // ler o valor mais recente sem recriar a cena. Atualizar ref durante o
@@ -95,16 +97,20 @@ export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: num
     if (!host) return;
     const reduced = prefersReducedMotion();
 
+    const perfil = perfilQualidadeAdaptativa(tierInicial);
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({ antialias: perfil.antialias, alpha: true });
     } catch {
-      // Defesa: o probe inicial já garante WebGL aqui; se a criação do
-      // renderer falhar mesmo assim (ex.: limite de contextos), não há o
-      // que renderizar — o componente fica vazio em vez de quebrar o app.
+      // Falha de criacao (ex.: limite de contextos): fallback visivel
+      // com o escudo 2D, nunca tela vazia nem quebra do app.
+      queueMicrotask(() => setFalhaWebgl(true));
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(pixelRatioDoTier(perfil, window.devicePixelRatio));
+    renderer.shadowMap.enabled = perfil.sombras;
+    const aoPerderContexto = () => setFalhaWebgl(true);
+    renderer.domElement.addEventListener('webglcontextlost', aoPerderContexto);
     renderer.setSize(size, size);
     renderer.setClearColor(0x000000, 0);
     host.appendChild(renderer.domElement);
@@ -171,6 +177,7 @@ export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: num
       positions[i * 3 + 2] = Math.sin(angle) * radius * 0.4;
     }
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particleGeo.setDrawRange(0, particulasDoTier(40, perfil));
     const particles = new THREE.Points(
       particleGeo,
       new THREE.PointsMaterial({ color: 0xffffff, size: 0.035, transparent: true, opacity: 0.55 }),
@@ -193,7 +200,19 @@ export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: num
     const clock = new THREE.Clock();
     const targetColor = new THREE.Color(VERDICT_COLOR[verdictRef.current]);
 
+    // Benchmark de frame time (A169): degrada ou sobe um nivel
+    // aplicando pixelRatio, sombra e particulas sem remontar a cena.
+    const monitor = new MonitorQualidadeAdaptativa(tierInicial, (tier) => {
+      const novoPerfil = perfilQualidadeAdaptativa(tier);
+      renderer.setPixelRatio(pixelRatioDoTier(novoPerfil, window.devicePixelRatio));
+      renderer.shadowMap.enabled = novoPerfil.sombras;
+      particleGeo.setDrawRange(0, particulasDoTier(40, novoPerfil));
+    });
+    let ultimoFrame = performance.now();
     const renderFrame = () => {
+      const agora = performance.now();
+      monitor.registrarFrame(agora - ultimoFrame);
+      ultimoFrame = agora;
       const t = clock.getElapsedTime();
       const v = verdictRef.current;
       if (v !== lastVerdict) {
@@ -210,7 +229,7 @@ export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: num
       (ring.material as THREE.MeshStandardMaterial).color.lerp(targetColor, 0.12);
       (ring.material as THREE.MeshStandardMaterial).emissive.lerp(targetColor, 0.12);
 
-      if (!reduced) {
+      if (!reduced && perfil.rotacaoAutomatica) {
         group.rotation.y = Math.sin(t * 0.6) * 0.28 + pointer.x * 0.35;
         group.rotation.x = pointer.y * -0.22 + Math.sin(t * 0.8) * 0.05;
         group.position.y = Math.sin(t * 1.1) * 0.06;
@@ -240,6 +259,7 @@ export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: num
 
     return () => {
       cancelAnimationFrame(raf);
+      renderer.domElement.removeEventListener('webglcontextlost', aoPerderContexto);
       host.removeEventListener('pointermove', onPointer);
       host.removeEventListener('pointerdown', onPointer);
       shieldGeo.dispose();
@@ -263,6 +283,8 @@ export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: num
         className="flex items-center justify-center"
         style={{ width: size, height: size }}
         aria-hidden="true"
+        data-fallback-sem-webgl="true"
+        data-gpu-tier={tierInicial}
       >
         <Shield verdict={verdict} size={Math.round(size / 2)} />
       </div>
@@ -273,6 +295,7 @@ export function Shield3D({ verdict, size = 260 }: { verdict: Verdict; size?: num
       ref={hostRef}
       aria-hidden="true"
       className="shield-3d"
+      data-gpu-tier={tierInicial}
       style={{ width: size, height: size, touchAction: 'manipulation' }}
     />
   );
