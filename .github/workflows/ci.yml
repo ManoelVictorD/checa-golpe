@@ -249,6 +249,14 @@ jobs:
     name: CodeQL (security-extended)
     runs-on: ubuntu-latest
     timeout-minutes: 30 # CG-010: todo job tem timeout
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
     permissions:
       actions: read
       contents: read
@@ -259,10 +267,13 @@ jobs:
           persist-credentials: false
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
-          languages: javascript-typescript
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
           queries: security-extended
       - uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          category: "/language:${{ matrix.language }}"
 
   performance-budget:
     name: Performance budget (bytes + load, piso A86)
