@@ -139,25 +139,41 @@ THREAT-MODEL).
 
 ## Comando de incidente (ESP-10, 2026-12-25)
 
-Referência: Google SRE Workbook, capítulo de gestão de incidentes.
-Vale para o incidente típico deste produto: veredito errado marcando golpe como seguro, texto colado executando na tela, reputação online vazando o link consultado ou deploy adulterado.
+O pior defeito deste PWA é dizer que um golpe é seguro. Também é
+incidente o inverso em escala, marcar como golpe o link legítimo
+de banco ou órgão público e travar a vida de quem usa, e qualquer
+cópia do aplicativo pedindo senha ou pagamento com o nome do
+projeto.
 
-| Papel | Quem assume | Responsabilidade neste produto |
-|---|---|---|
-| Comandante do incidente | Manoel Victor Duarte, mantenedor | Abre o incidente, classifica a gravidade, decide conter, corrigir ou tirar do ar e declara o encerramento |
-| Operações | Manoel Victor Duarte, em turno separado do comando | Executa a contenção e a correção, roda os testes e confere o resultado ao vivo |
-| Comunicação | Manoel Victor Duarte, em turno separado da operação | Avisa quem usa pelo canal do SECURITY.md e pelo registro público do repositório, dizendo o que houve, o que já foi feito e o que a pessoa deve fazer |
+O canal de alerta é o e-mail do `SECURITY.md`, somado aos
+workflows de uptime e de secret scan. O limiar para declarar é
+um caso reproduzível: mensagem ou link real que o motor de
+`analyze` classifique como seguro sendo golpe conhecido, ou
+endereço falso circulando com a identidade do Checa-Golpe. Não se
+espera volume de relatos quando a classificação errada pode
+custar dinheiro a quem confiou.
 
-Como é uma pessoa só, os três papéis nunca são exercidos ao mesmo
-tempo: primeiro o comando decide e registra, depois a operação
-executa, depois a comunicação avisa. Se outra pessoa entrar no
-projeto, cada papel passa a ter nome próprio nesta tabela antes de
-qualquer incidente.
+Quem faz o quê, sempre Manoel Victor Duarte em turnos que não se
+misturam:
 
-Documento vivo do estado: enquanto o incidente estiver aberto, o
-comandante mantém uma única nota datada no repositório, com hora de
-abertura, fato confirmado na fonte, gravidade, decisão tomada,
-próxima ação e hora da próxima atualização. Alerta de ferramenta não
-abre incidente sozinho: o fato é confirmado na fonte antes de
-qualquer comunicação. O encerramento exige correção publicada,
-conferência ao vivo e registro de causa e prevenção nova, se houver.
+- Comandante do incidente: pesa o dano de manter a versão no ar
+  contra o dano de tirar a proteção de quem já instalou, e decide
+  a contenção na hora.
+- Operações: escreve o caso que falhou como teste da tabela de
+  decisão, corrige a regra em `src/lib`, roda fuzz e suíte e
+  publica a versão nova no Pages.
+- Comunicação: explica em linguagem simples, no repositório e na
+  página, qual golpe passava, o que mudou e o que a pessoa deve
+  fazer se já clicou, sem culpar quem caiu.
+
+A contenção aproveita o desenho offline: quem instalou continua
+com a última versão boa enquanto a correção não chega, e a
+reversão é republicar o commit anterior no Pages. Histórico de
+consultas fica no aparelho, então não há base central para
+restaurar nem para vazar.
+
+Estado vivo em nota única e datada no repositório: fato
+confirmado com o exemplo anonimizado, decisão, próxima ação e
+hora da próxima atualização. Fecha quando o caso que falhou
+passar no teste novo e a página ao vivo entregar a versão
+corrigida.
