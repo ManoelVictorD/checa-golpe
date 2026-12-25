@@ -50,7 +50,7 @@ const VERDICT_CHIP: Record<string, string> = {
 const GOLPE_TYPES = [
   {
     title: 'Conta bloqueada / CPF bloqueado',
-    text: 'Mensagem diz que sua conta, CPF ou linha será bloqueada e manda clicar para regularizar. Empresa séria não bloqueia por SMS ou WhatsApp — ela avisa no aplicativo oficial.',
+    text: 'Mensagem diz que sua conta, CPF ou linha será bloqueada e manda clicar para regularizar. Empresa séria não bloqueia por SMS ou WhatsApp, ela avisa no aplicativo oficial.',
   },
   {
     title: 'Encomenda retida / taxa de entrega',
@@ -79,7 +79,7 @@ const IF_CLICKED_STEPS = [
   'Se digitou senha, troque a senha AGORA no aplicativo oficial (não pelo link).',
   'Se passou código de verificação, sua conta pode ter sido tomada: tente recuperar pelo aplicativo oficial e avise seus contatos.',
   'Se digitou dado do cartão, ligue para o banco e peça para bloquear o cartão.',
-  'Se fez um Pix, ligue para o seu banco e peça o bloqueio do valor (MED — Mecanismo Especial de Devolução).',
+  'Se fez um Pix, ligue para o seu banco e peça o bloqueio do valor (MED, Mecanismo Especial de Devolução).',
   'Avise o banco ou a empresa que foi imitada, pelo canal oficial.',
   'Denuncie o golpe na SaferNet (safernet.org.br) e, se houve prejuízo, registre um boletim de ocorrência.',
 ];
@@ -168,11 +168,11 @@ export default function App() {
           if (unavailable) {
             setReputationUnavailable(true);
             setReputationNote(
-              'A checagem de reputação online não respondeu agora — o veredito usou só a análise do aparelho.',
+              'A checagem de reputação online não respondeu agora, o veredito usou só a análise do aparelho.',
             );
           } else if (findings.length > 0) {
             setReputationNote(
-              `Reputação online consultada (${findings.map((f) => f.provider).join(', ')}): nenhum registro de perigo — o veredito segue a análise local.`,
+              `Reputação online consultada (${findings.map((f) => f.provider).join(', ')}): nenhum registro de perigo, o veredito segue a análise local.`,
             );
           }
         }
@@ -219,7 +219,7 @@ export default function App() {
   const handleCopy = useCallback(async () => {
     if (!result) return;
     const lines = [
-      `Checa-Golpe — ${VERDICT_LABEL[result.verdict]} (risco ${result.score}/100)`,
+      `Checa-Golpe, ${VERDICT_LABEL[result.verdict]} (risco ${result.score}/100)`,
       '',
       'Por que:',
       ...result.reasons.map((r) => `- ${r.title}`),
@@ -233,7 +233,7 @@ export default function App() {
       await navigator.clipboard.writeText(lines);
       setCopied(true);
     } catch {
-      setError('Não consegui copiar automaticamente — selecione o texto e copie manualmente.');
+      setError('Não consegui copiar automaticamente, selecione o texto e copie manualmente.');
     }
   }, [result]);
 
@@ -302,7 +302,7 @@ export default function App() {
               CHECA-GOLPE
             </h1>
             <p className="mt-0.5 text-xs font-medium text-ink-600">
-              Cole o link ou a mensagem e descubra se é golpe — em linguagem simples.
+              Cole o link ou a mensagem e descubra se é golpe, em linguagem simples.
             </p>
           </div>
         </div>
@@ -332,7 +332,7 @@ export default function App() {
               <Shield verdict="seguro" size={44} />
               <p className="text-sm leading-relaxed text-ink-600">
                 <strong className="text-ink-900">Grátis, sem conta e offline.</strong> A
-                checagem acontece no seu aparelho — nada do que você cola sai daqui. A
+                checagem acontece no seu aparelho, nada do que você cola sai daqui. A
                 reputação online é opcional e desligada por padrão.
               </p>
             </div>
@@ -348,7 +348,7 @@ export default function App() {
                 O que chegou para você?
               </label>
               <p className="mt-1 text-sm text-ink-600">
-                Cole o link, a mensagem do WhatsApp, o SMS ou o e-mail — do jeito que chegou,
+                Cole o link, a mensagem do WhatsApp, o SMS ou o e-mail, do jeito que chegou,
                 sem apagar nada.
               </p>
               <textarea
@@ -406,7 +406,7 @@ export default function App() {
             <ul className="mt-3 space-y-3 text-sm leading-relaxed text-ink-600">
               <li><strong className="text-ink-900">Urgência e ameaça:</strong> “bloqueado em 24h”, “última chance”, “conta será encerrada”.</li>
               <li><strong className="text-ink-900">Link estranho:</strong> endereço parecido com o do banco, mas com letras trocadas ou domínio esquisito.</li>
-              <li><strong className="text-ink-900">Pedido de segredo:</strong> senha, código do SMS ou Pix para “confirmar” a conta — banco nenhum pede isso.</li>
+              <li><strong className="text-ink-900">Pedido de segredo:</strong> senha, código do SMS ou Pix para “confirmar” a conta, banco nenhum pede isso.</li>
               <li><strong className="text-ink-900">Prêmio do nada:</strong> você ganhou algo sem ter participado de nada, mas precisa pagar uma taxa.</li>
             </ul>
             <button type="button" onClick={() => setTab('exemplos')} className="mt-4 w-full rounded-2xl bg-alert-50 px-4 py-3 text-sm font-bold text-alert-700 ring-1 ring-alert-600/20 transition hover:bg-alert-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-alert-600/40">
@@ -421,7 +421,7 @@ export default function App() {
           <>
             <h2 className="font-display text-2xl font-extrabold tracking-tight">Histórico de verificações</h2>
             <p className="mt-1 text-sm leading-relaxed text-ink-600">
-              Tudo fica só no seu aparelho. Apague quando quiser — ninguém mais vê isso.
+              Tudo fica só no seu aparelho. Apague quando quiser, ninguém mais vê isso.
             </p>
             {history.length === 0 ? (
               <p data-estado="vazio" className="mt-5 rounded-2xl bg-alert-50 p-4 text-base text-ink-600 ring-1 ring-alert-600/20">
@@ -534,7 +534,7 @@ export default function App() {
           <>
             <h2 className="font-display text-2xl font-extrabold tracking-tight">Aprenda a reconhecer um golpe</h2>
             <p className="mt-1 text-sm leading-relaxed text-ink-600">
-              Golpe sempre usa os mesmos truques. Aprenda os 6 mais comuns — e o que fazer se
+              Golpe sempre usa os mesmos truques. Aprenda os 6 mais comuns, e o que fazer se
               você já clicou.
             </p>
 
@@ -584,16 +584,16 @@ export default function App() {
               <h3 className="font-display text-base font-extrabold">Onde denunciar</h3>
               <ul className="mt-2 space-y-1 text-sm leading-relaxed text-ink-600">
                 <li>
-                  <strong className="text-ink-900">SaferNet</strong> — safernet.org.br — denúncia de golpe na internet.
+                  <strong className="text-ink-900">SaferNet</strong>, safernet.org.br, denúncia de golpe na internet.
                 </li>
                 <li>
-                  <strong className="text-ink-900">Banco Central</strong> — se houve Pix, peça o MED no seu banco.
+                  <strong className="text-ink-900">Banco Central</strong>, se houve Pix, peça o MED no seu banco.
                 </li>
                 <li>
-                  <strong className="text-ink-900">Delegacia</strong> — boletim de ocorrência se houve prejuízo.
+                  <strong className="text-ink-900">Delegacia</strong>, boletim de ocorrência se houve prejuízo.
                 </li>
                 <li>
-                  <strong className="text-ink-900">ANPD</strong> — gov.br/anpd — se seus dados pessoais vazaram.
+                  <strong className="text-ink-900">ANPD</strong>, gov.br/anpd, se seus dados pessoais vazaram.
                 </li>
               </ul>
             </div>
@@ -616,7 +616,7 @@ export default function App() {
               </p>
               <p className="mt-2 rounded-2xl bg-alert-50 p-3 text-sm leading-relaxed text-ink-600 ring-1 ring-alert-600/20">
                 <strong className="text-ink-900">Privacidade:</strong> só o endereço (URL) é
-                enviado à API pública — nunca o texto da mensagem. A chave fica só no seu
+                enviado à API pública, nunca o texto da mensagem. A chave fica só no seu
                 aparelho e nunca vai para nenhum servidor nosso (não temos servidor).
               </p>
 
@@ -665,7 +665,7 @@ export default function App() {
                 autoComplete="off"
                 value={settings.apiKey}
                 onChange={(e) => setSettings({ ...settings, apiKey: e.target.value })}
-                placeholder="Cole a chave aqui — ela fica só no seu aparelho"
+                placeholder="Cole a chave aqui, ela fica só no seu aparelho"
                 className="mt-1 w-full rounded-2xl border-2 border-ink-400/40 p-3 text-base placeholder:text-ink-400 focus:border-alert-600 focus:outline-none focus:ring-4 focus:ring-alert-600/20"
               />
               <p className="mt-1 text-xs leading-relaxed text-ink-400">
@@ -696,12 +696,12 @@ export default function App() {
             <section className="mt-4 rounded-3xl border-2 border-ink-400/20 bg-white p-5">
               <h3 className="font-display text-lg font-extrabold tracking-tight">Sobre o Checa-Golpe</h3>
               <p className="mt-1 text-sm leading-relaxed text-ink-600">
-                Versão 1.0.0 — PWA instalável (Android e iOS). Nasceu como &ldquo;link-seguro&rdquo;
+                Versão 1.0.0, PWA instalável (Android e iOS). Nasceu como &ldquo;link-seguro&rdquo;
                 e virou Checa-Golpe porque protege contra qualquer golpe, não só links.
               </p>
               <p className="mt-2 text-sm leading-relaxed text-ink-600">
                 <strong className="text-ink-900">Limite honesto:</strong> este app verifica o
-                que você cola ou compartilha. Ele não monitora suas mensagens sozinho — no
+                que você cola ou compartilha. Ele não monitora suas mensagens sozinho, no
                 iOS isso não é permitido, e no Android o monitoramento automático é uma
                 evolução futura. O caminho hoje é: recebeu algo estranho, compartilhe com o
                 Checa-Golpe antes de clicar.
@@ -714,7 +714,7 @@ export default function App() {
       <footer className="border-t-2 border-alert-600 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-4 text-center">
           <p className="text-xs leading-relaxed text-ink-400">
-            Checa-Golpe — protetor contra golpes para leigos. Grátis, sem conta, offline.
+            Checa-Golpe, protetor contra golpes para leigos. Grátis, sem conta, offline.
             <br />
             Este app ajuda a identificar golpes, mas não garante que algo é seguro. Na dúvida,
             confirme no canal oficial da empresa.

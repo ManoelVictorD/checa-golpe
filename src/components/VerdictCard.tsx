@@ -26,7 +26,7 @@ const VERDICT_COPY: Record<
   },
   seguro: {
     title: 'PARECE SEGURO',
-    subtitle: 'Não encontrei sinais de golpe — mas continue atento.',
+    subtitle: 'Não encontrei sinais de golpe, mas continue atento.',
     card: 'border-safe-600 bg-safe-50',
     bar: 'bg-safe-600',
     chip: 'bg-safe-600 text-white',
@@ -157,7 +157,7 @@ export function VerdictCard({
         )}
         {reputationUnavailable && (
           <p className="mt-3 rounded-2xl bg-white p-3 text-sm text-ink-600 ring-1 ring-ink-400/20">
-            A checagem de reputação online não respondeu agora — o veredito acima usou só a
+            A checagem de reputação online não respondeu agora, o veredito acima usou só a
             análise do aparelho. Na dúvida, não clique.
           </p>
         )}

@@ -144,7 +144,7 @@ export async function checkSafeBrowsing(
       return {
         provider: 'Google Safe Browsing',
         flagged: true,
-        detail: `O Google já registrou este endereço como perigoso (${types}). É um banco de dados de sites maliciosos conhecidos — se ele marca, não clique.`,
+        detail: `O Google já registrou este endereço como perigoso (${types}). É um banco de dados de sites maliciosos conhecidos, se ele marca, não clique.`,
       };
     }
     return { provider: 'Google Safe Browsing', flagged: false, detail: 'Não consta na lista de endereços perigosos do Google.' };

@@ -35,7 +35,7 @@ export default defineConfig({
       manifest: {
         background_color: '#ffffff',
         description:
-          'Checa-Golpe — protetor contra golpes para leigos: cola o link ou a mensagem e descobre se é golpe, em linguagem simples. Offline, grátis, sem conta.',
+          'Checa-Golpe, protetor contra golpes para leigos: cola o link ou a mensagem e descobre se é golpe, em linguagem simples. Offline, grátis, sem conta.',
         display: 'standalone',
         icons: [
           {

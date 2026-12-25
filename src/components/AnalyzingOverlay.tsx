@@ -68,7 +68,7 @@ export function AnalyzingOverlay({ onDone }: { onDone: () => void }) {
           CHECANDO…
         </h2>
         <p className="mt-1 text-center text-sm text-white/70">
-          Estou olhando cada pedacinho da mensagem — já, já te digo.
+          Estou olhando cada pedacinho da mensagem, já, já te digo.
         </p>
 
         {/* Barra de progresso */}

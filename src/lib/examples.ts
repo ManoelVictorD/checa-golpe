@@ -25,7 +25,7 @@ export interface Example {
 export const EXAMPLES: Example[] = [
   {
     id: 'tim-cpf-bloqueado',
-    title: 'O golpe da TIM — "CPF bloqueado"',
+    title: 'O golpe da TIM, "CPF bloqueado"',
     channel: 'SMS',
     text: 'TIM: Seu CPF sera bloqueado em 24h por irregularidade cadastral. Regularize imediatamente para evitar o bloqueio da sua linha: http://accdntlm.site/tim-regularizar',
     expected: 'golpe',
@@ -34,7 +34,7 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: 'correios-taxa',
-    title: 'Correios — "encomenda retida, pague a taxa"',
+    title: 'Correios, "encomenda retida, pague a taxa"',
     channel: 'SMS',
     text: 'CORREIOS: Sua encomenda foi retida na alfandega. Pague a taxa de R$ 12,90 para liberar a entrega: https://correios-entrega-segura.top/rastreio',
     expected: 'golpe',
@@ -43,7 +43,7 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: 'bradesco-conta-suspensa',
-    title: 'Banco — "conta suspensa, atualize o cadastro"',
+    title: 'Banco, "conta suspensa, atualize o cadastro"',
     channel: 'WhatsApp',
     text: 'Bradesco: Prezado cliente, sua conta foi suspensa por seguranca. Atualize seu cadastro agora e informe sua senha para evitar o encerramento: http://bradesco-seguranca.site/atualizar',
     expected: 'golpe',
@@ -52,7 +52,7 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: 'premio-pix',
-    title: 'Prêmio — "você ganhou R$ 2.000 no sorteio"',
+    title: 'Prêmio, "você ganhou R$ 2.000 no sorteio"',
     channel: 'WhatsApp',
     text: 'Parabens! Voce ganhou R$ 2.000,00 no sorteio de fim de ano. Para resgatar seu premio, clique no link e confirme seus dados: https://premio-facil.xyz/resgate',
     expected: 'golpe',
@@ -61,7 +61,7 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: 'falso-suporte',
-    title: 'Falso suporte — "código de verificação"',
+    title: 'Falso suporte, "código de verificação"',
     channel: 'WhatsApp',
     text: 'Ola, aqui e do suporte do WhatsApp. Detectamos atividade suspeita na sua conta. Envie o codigo de verificacao que chegou por SMS para confirmarmos sua identidade.',
     expected: 'golpe',
@@ -70,16 +70,16 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: 'boleto-caixa-legitimo',
-    title: 'Mensagem legítima — aviso de boleto (Caixa)',
+    title: 'Mensagem legítima, aviso de boleto (Caixa)',
     channel: 'SMS',
     text: 'CAIXA: Seu boleto vence amanha. Para pagar, use o aplicativo CAIXA ou o site caixa.gov.br. Nunca pedimos senha por mensagem.',
     expected: 'seguro',
     lesson:
-      'Mensagem legítima: sem link estranho, sem pressa, sem pedir senha — e orienta a usar o aplicativo oficial. Mesmo assim, o certo é pagar pelo app, não por link.',
+      'Mensagem legítima: sem link estranho, sem pressa, sem pedir senha, e orienta a usar o aplicativo oficial. Mesmo assim, o certo é pagar pelo app, não por link.',
   },
   {
     id: 'link-legitimo-tim',
-    title: 'Link legítimo — site oficial da TIM',
+    title: 'Link legítimo, site oficial da TIM',
     channel: 'Link',
     text: 'https://www.tim.com.br/para-voce/planos',
     expected: 'seguro',

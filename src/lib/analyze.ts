@@ -392,7 +392,7 @@ export function analyze(input: string): AnalysisResult | InputError {
         category: 'link',
         title: `O link usa http, sem o "s" de seguro (${url.registrable})`,
         detail:
-          'Site sério usa https (com cadeado). Link só com http não protege o que você digita — e golpe quase sempre é http.',
+          'Site sério usa https (com cadeado). Link só com http não protege o que você digita, e golpe quase sempre é http.',
         weight: 30,
       });
     }
@@ -412,7 +412,7 @@ export function analyze(input: string): AnalysisResult | InputError {
         category: 'link',
         title: 'O link aponta para um endereço interno, não para um site',
         detail:
-          'Endereço como localhost ou nome de rede interna não é site de empresa — é o próprio aparelho ou a rede de casa/empresa. Link de mensagem assim é truque.',
+          'Endereço como localhost ou nome de rede interna não é site de empresa, é o próprio aparelho ou a rede de casa/empresa. Link de mensagem assim é truque.',
         weight: 30,
       });
     }
@@ -431,7 +431,7 @@ export function analyze(input: string): AnalysisResult | InputError {
         category: 'link',
         title: `O final do endereço (.${url.registrable.split('.').pop()}) é muito usado em golpes`,
         detail:
-          'Terminações como .site, .xyz e .top são baratas e quase sem verificação — por isso golpe usa tanto. Site de empresa grande quase nunca termina assim.',
+          'Terminações como .site, .xyz e .top são baratas e quase sem verificação, por isso golpe usa tanto. Site de empresa grande quase nunca termina assim.',
         weight: 30,
       });
     }
@@ -449,7 +449,7 @@ export function analyze(input: string): AnalysisResult | InputError {
       add({
         id: `at-${url.registrable}`,
         category: 'link',
-        title: 'O link tem um "@" no meio — truque para enganar',
+        title: 'O link tem um "@" no meio, truque para enganar',
         detail:
           'Tudo antes do "@" é falso: o site de verdade é o que vem depois. Golpe usa isso para fingir que é outro site.',
         // 30 = suspeito sozinho, como os outros sinais fortes de link
@@ -478,7 +478,7 @@ export function analyze(input: string): AnalysisResult | InputError {
         category: 'link',
         title: 'O endereço usa letras estranhas ou disfarçadas',
         detail:
-          'Golpe troca letras por parecidas de outro alfabeto (ex.: "а" cirílico no lugar do "a"). A olho nu parece o site certo — mas não é.',
+          'Golpe troca letras por parecidas de outro alfabeto (ex.: "а" cirílico no lugar do "a"). A olho nu parece o site certo, mas não é.',
         weight: 25,
       });
     }
@@ -488,7 +488,7 @@ export function analyze(input: string): AnalysisResult | InputError {
         category: 'link',
         title: 'O endereço tem partes demais antes do nome principal',
         detail:
-          'Quando o nome da empresa aparece no começo e o endereço continua (ex.: tim.alguma-coisa.site), o site de verdade é o final — e não é a empresa.',
+          'Quando o nome da empresa aparece no começo e o endereço continua (ex.: tim.alguma-coisa.site), o site de verdade é o final, e não é a empresa.',
         weight: 10,
       });
     }
@@ -508,7 +508,7 @@ export function analyze(input: string): AnalysisResult | InputError {
       category: 'link',
       title: 'A mensagem traz um endereço que executa código ou abre o aparelho',
       detail:
-        'Endereço começando com javascript:, data:, file: ou intent: não é site de empresa — é truque para executar código ou abrir aplicativo/arquivo do seu aparelho. Não toque.',
+        'Endereço começando com javascript: data: file: ou intent: não é site de empresa, é truque para executar código ou abrir aplicativo/arquivo do seu aparelho. Não toque.',
       weight: 30,
     });
   }
@@ -548,7 +548,7 @@ export function analyze(input: string): AnalysisResult | InputError {
       category: 'texto',
       title: `A mensagem pede algo que nunca se compartilha (${labels.join('; ')})`,
       detail:
-        'Código de verificação, senha e código do cartão são a chave da sua conta. Empresa séria nunca pede isso por mensagem — quem pede é golpe, sempre.',
+        'Código de verificação, senha e código do cartão são a chave da sua conta. Empresa séria nunca pede isso por mensagem, quem pede é golpe, sempre.',
       weight: 45,
     });
   }
@@ -561,7 +561,7 @@ export function analyze(input: string): AnalysisResult | InputError {
       category: 'texto',
       title: `A mensagem pede dado, senha ou código (${labels.join('; ')})`,
       detail:
-        'Banco, operadora e governo NUNCA pedem senha, código ou dado do cartão por link de mensagem. Quem pede isso por mensagem é golpe — sempre.',
+        'Banco, operadora e governo NUNCA pedem senha, código ou dado do cartão por link de mensagem. Quem pede isso por mensagem é golpe, sempre.',
       weight: Math.min(15 + dataRequests.length * 10, 35),
     });
   }
@@ -587,7 +587,7 @@ export function analyze(input: string): AnalysisResult | InputError {
       category: 'texto',
       title: `A mensagem fala de encomenda e cobra taxa (${labels.join('; ')})`,
       detail:
-        'Os Correios não cobram taxa por link de mensagem para liberar encomenda. Se você não espera encomenda — ou se pedem pagamento para liberar — é golpe.',
+        'Os Correios não cobram taxa por link de mensagem para liberar encomenda. Se você não espera encomenda, ou se pedem pagamento para liberar, é golpe.',
       weight: Math.min(10 + delivery.length * 8, 30),
     });
   }
@@ -622,7 +622,7 @@ export function analyze(input: string): AnalysisResult | InputError {
         id: `remetente-${brand.name}`,
         category: 'remetente',
         title: `A mensagem fala de ${brand.name}, mas o link não leva ao site dela`,
-        detail: `O site oficial de ${brand.name} é ${brand.officialDomains[0]}. O link desta mensagem leva para outro lugar — é o sinal mais forte de falsificação.`,
+        detail: `O site oficial de ${brand.name} é ${brand.officialDomains[0]}. O link desta mensagem leva para outro lugar, é o sinal mais forte de falsificação.`,
         weight: 30,
       });
     }
@@ -653,7 +653,7 @@ export function analyze(input: string): AnalysisResult | InputError {
   const guidance = buildGuidance(verdict, hasLink, urls);
   const caveat =
     verdict === 'seguro'
-      ? 'Não encontrei sinais de golpe nesta mensagem — mas nenhum verificador acerta sempre. Se algo parecer estranho, confirme no aplicativo oficial ou no site digitando o endereço você mesmo.'
+      ? 'Não encontrei sinais de golpe nesta mensagem, mas nenhum verificador acerta sempre. Se algo parecer estranho, confirme no aplicativo oficial ou no site digitando o endereço você mesmo.'
       : 'Esta análise usa sinais conhecidos de golpe e pode errar. Na dúvida, não clique e confirme pelo canal oficial da empresa.';
 
   return {
@@ -672,27 +672,27 @@ function buildGuidance(verdict: Verdict, hasLink: boolean, urls: UrlFinding[]): 
   if (verdict === 'golpe') {
     const steps = [
       'NÃO clique no link e NÃO responda a mensagem.',
-      'NÃO informe senha, código, CPF ou dado do cartão — nem no link, nem respondendo.',
+      'NÃO informe senha, código, CPF ou dado do cartão, nem no link, nem respondendo.',
       'Bloqueie o remetente no WhatsApp/SMS e denuncie como spam.',
       'Se a mensagem fingia ser da sua operadora ou banco, avise a empresa pelo aplicativo oficial.',
-      'Denuncie o golpe na SaferNet (safernet.org.br) — ajuda a tirar o golpe do ar.',
+      'Denuncie o golpe na SaferNet (safernet.org.br), ajuda a tirar o golpe do ar.',
     ];
     if (hasLink && urls[0]) {
-      steps.push(`O endereço suspeito é ${urls[0].registrable} — não digite esse endereço no navegador.`);
+      steps.push(`O endereço suspeito é ${urls[0].registrable}, não digite esse endereço no navegador.`);
     }
-    steps.push('Se você JÁ clicou ou digitou algum dado, veja a aba "E agora?" — lá tem o passo a passo.');
+    steps.push('Se você JÁ clicou ou digitou algum dado, veja a aba "E agora?", lá tem o passo a passo.');
     return steps;
   }
   if (verdict === 'suspeito') {
     return [
       'NÃO clique no link por enquanto.',
-      'Confirme por outro caminho: abra o aplicativo oficial da empresa ou digite o endereço oficial no navegador — nunca pelo link da mensagem.',
+      'Confirme por outro caminho: abra o aplicativo oficial da empresa ou digite o endereço oficial no navegador, nunca pelo link da mensagem.',
       'Se a empresa for real, ela vai confirmar se a mensagem é dela.',
       'Se não conseguir confirmar, trate como golpe: bloqueie o remetente e denuncie como spam.',
     ];
   }
   return [
-    'Não encontrei sinais de golpe — mas continue atento.',
+    'Não encontrei sinais de golpe, mas continue atento.',
     'Nunca digite senha ou código em link que chegou por mensagem: abra sempre o aplicativo oficial.',
     'Se a mensagem pedir algo estranho depois, cheque de novo aqui.',
   ];
