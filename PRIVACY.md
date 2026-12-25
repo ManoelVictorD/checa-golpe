@@ -13,3 +13,25 @@
   usuário configurar explicitamente.
 - **Direitos:** apagar os dados locais do navegador encerra o
   tratamento local; dúvidas pelo canal do SECURITY.md.
+
+## Direitos do titular (LGPD art. 18, ESP-13, 2026-12-25)
+
+O texto ou link colado para análise pode conter dado pessoal de quem enviou a mensagem, por isso a análise roda no aparelho e o histórico fica no IndexedDB local. A checagem de reputação online é opcional, desligada por padrão, e só envia o domínio consultado aos serviços nomeados quando a pessoa liga e informa a própria chave, que fica guardada só no aparelho.
+
+Direitos garantidos sem custo algum para a pessoa: confirmar se há
+tratamento, acessar os dados, corrigir dado incompleto, inexato ou
+desatualizado, pedir anonimização, bloqueio ou eliminação de dado
+desnecessário, excessivo ou tratado fora da lei, pedir portabilidade
+quando aplicável, saber com quem houve compartilhamento, revogar
+consentimento quando ele for a base do tratamento e se opor a
+tratamento irregular. Como o dado fica no aparelho ou sob controle de
+quem usa, a maior parte desses direitos se exerce direto no produto,
+apagando, corrigindo ou exportando o que está guardado.
+
+Canal nomeado para o que não se resolve no produto:
+victorduarterabelo@gmail.com, o mesmo canal do SECURITY.md. O pedido
+é atendido sem custo, com confirmação de recebimento e resposta sobre
+o que foi feito. Registro: cada pedido recebido por esse canal é
+anotado com data, direito pedido, providência tomada e data da
+resposta, sem guardar cópia do dado pessoal além do necessário para
+provar o atendimento.

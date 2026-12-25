@@ -65,3 +65,44 @@ válida para AUD-01..05.
 ## ESP-20: runbook e taxa de queima (2026-12-22)
 
 Procedimento de incidente deste projeto em [`docs/RUNBOOK.md`](RUNBOOK.md): sintomas reais da stack, onde olhar logs, métricas e health, diagnóstico passo a passo, mitigação, rollback, alerta por taxa de queima do orçamento de erro do SLO de 99% (14,4x em 1 h/5 min e 6x em 6 h/30 min, com a tradução para a medição real do projeto), escalação e pós-incidente. Gate executável no CI em `tests/runbook-esp20.test.ts` cobra as seções obrigatórias e os limiares numéricos.
+
+## Passada ESP-08 a ESP-14 de 2026-12-25 (baseline A175)
+
+HEAD base conferido ao vivo antes da aplicação:
+`fe029ab81e1025faff3a75a44b2615e203aad3cc`. Produto: checador local de golpe em link ou mensagem colada. N/A só por superfície
+inexistente nomeada na própria linha; nenhum repositório pulado.
+
+| Disciplina | Veredito | Decisão e evidência |
+|---|---|---|
+| ESP-08 | N/A | sem aplicativo desktop e sem shell.openExternal; é PWA web |
+| ESP-09 | N/A | sem firmware, dispositivo ou produto IoT |
+| ESP-10 | PASSA | seção de comando de incidente acrescentada em INCIDENT-RESPONSE.md, sobre os papéis que já existiam |
+| ESP-11 | N/A | sem servidor próprio, host virtual, link absoluto gerado, cache compartilhado ou redefinição de senha; os hosts de reputação são fixos no código, não vêm do cabeçalho Host |
+| ESP-12 | PASSA | linha de base por ajuste registrada nesta seção e conferida contra index.html e src/lib |
+| ESP-13 | PASSA | PRIVACY.md ganhou direitos do art. 18, canal, gratuidade e registro; histórico local e reputação opcional nomeados |
+| ESP-14 | PASSA | tests/tabela-decisao-esp14.test.ts executa 8/8 colunas viáveis de analyze |
+
+Referências: ESP-08 Electron, abertura externa validada só para
+protocolo e destino nomeados. ESP-09 ETSI EN 303 645, item 5.2,
+política pública de divulgação de vulnerabilidade de IoT. ESP-10
+Google SRE Workbook, comando de incidente com papéis nomeados.
+ESP-11 OWASP WSTG-INPV-17, injeção no cabeçalho Host. ESP-12 NIST
+SSDF PW.9, configuração segura por padrão. ESP-13 LGPD art. 18,
+direitos do titular sem custo. ESP-14 ISTQB, item 4.2.3, tabela de
+decisão com cobertura medida pelas colunas viáveis.
+
+### Linha de base de configuração segura por padrão (ESP-12)
+
+Conferida contra o código neste HEAD. Ajuste que sair desta linha
+exige atualizar esta tabela na mesma passada.
+
+| Ajuste | Valor padrão neste produto | Por que é o padrão seguro |
+|---|---|---|
+| Rede e embutimento | CSP em index.html com script-src 'self' e connect-src limitado ao próprio site e aos dois hosts nomeados de reputação | script de fora não roda e rede só para destino nomeado |
+| Estilo | style-src 'self' com 'unsafe-inline' registrado como ajuste conhecido da interface | exceção só de estilo, sem liberar script; fica nomeada para não virar folga silenciosa |
+| Reputação online | desligada por padrão, chave vazia por padrão e ligação só por escolha da pessoa | nada sai do aparelho sem ato expresso |
+| Entrada colada | MAX_INPUT_LENGTH de 20000 caracteres e texto tratado como dado, exibido escapado | texto gigante ou com código não executa nem trava a análise |
+
+### Tabela de decisão (ESP-14)
+
+analyze em src/lib/analyze.ts: condições sinal forte de golpe, pedido de dado crítico, imitação de marca com http, domínio confiável limpo e texto sem link. Colunas viáveis exercidas: 8 de 8 (seguro confiável, seguro sem link, suspeito por sinal isolado, golpe por soma de sinais, golpe por regra dura de marca com http, golpe por pedido de dado crítico, entrada vazia recusada e entrada acima do limite recusada). Cobertura medida: 8/8 colunas executadas em tests/tabela-decisao-esp14.test.ts.
