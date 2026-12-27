@@ -106,3 +106,29 @@ exige atualizar esta tabela na mesma passada.
 ### Tabela de decisão (ESP-14)
 
 analyze em src/lib/analyze.ts: condições sinal forte de golpe, pedido de dado crítico, imitação de marca com http, domínio confiável limpo e texto sem link. Colunas viáveis exercidas: 8 de 8 (seguro confiável, seguro sem link, suspeito por sinal isolado, golpe por soma de sinais, golpe por regra dura de marca com http, golpe por pedido de dado crítico, entrada vazia recusada e entrada acima do limite recusada). Cobertura medida: 8/8 colunas executadas em tests/tabela-decisao-esp14.test.ts.
+
+## ESP-15 a ESP-21 (2026-12-27)
+
+- ESP-15 N/A: o veredito sobre a mensagem é texto, cor e ícone
+  vetorial. Nenhuma imagem de conteúdo em raster entra na página,
+  logo não há largura para declarar em `srcset` sem inventar arquivo.
+- ESP-16 PASSA, corrigido nesta passada: as cinco abas dividiam um
+  título só. `src/App.tsx` troca `document.title` por aba, checar,
+  histórico, exemplos, aprenda e ajustes, cada uma reconhecível na
+  aba do navegador e no leitor de tela.
+- ESP-17 PASSA: varredura de captura vazia incluindo `scripts/`. A
+  navegação inicial da QA visual engolia a falha em captura
+  vazia e agora registra aviso nomeado no stderr, com a
+  conferência seguinte decidindo. As capturas só com comentário já
+  traziam o motivo escrito no lugar.
+- ESP-18 PASSA, completado nesta passada: o `.env.example` já dizia
+  que o app não pede chave e agora lista também `FUZZ_RUNS`, as
+  variáveis de navegador da QA e `ESP14_ROOT`, sem valor real.
+- ESP-19 PASSA, conferido no conteúdo: job `dependency-review` em
+  pull request no `ci.yml`, action fixada por SHA completo e
+  `fail-on-severity: high`.
+- ESP-20 PASSA: critério de chamar pessoa no `docs/SLO.md` pensado
+  para a janela curta de quem está a minutos de clicar no golpe.
+- ESP-21 N/A: a decisão é heurística explícita e versionada, escolha
+  registrada na arquitetura justamente contra caixa-preta treinada.
+  Sem treino nem serviço de modelo, não há esquema para validar.

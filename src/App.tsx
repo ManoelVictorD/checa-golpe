@@ -98,6 +98,19 @@ function readSharedText(): string {
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('checar');
+
+  // Título único por aba (WCAG 2.4.2), para a pessoa saber onde está
+  // ao trocar de seção ou ao voltar pela aba do navegador.
+  useEffect(() => {
+    const titulos: Record<Tab, string> = {
+      checar: 'Checar uma mensagem: Checa-Golpe',
+      historico: 'Histórico de checagens: Checa-Golpe',
+      exemplos: 'Exemplos de golpe: Checa-Golpe',
+      aprenda: 'Aprenda a se proteger: Checa-Golpe',
+      ajustes: 'Ajustes de reputação: Checa-Golpe',
+    };
+    document.title = titulos[tab];
+  }, [tab]);
   const [input, setInput] = useState(readSharedText);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [reputationUnavailable, setReputationUnavailable] = useState(false);
